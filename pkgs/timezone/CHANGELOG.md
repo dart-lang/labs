@@ -3,6 +3,7 @@
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.
+- Preserve the active TZif offset at Dart DateTime limits.
 
 ## 0.11.2
 
@@ -61,7 +62,6 @@
 [2023d]: https://mm.icann.org/pipermail/tz-announce/2023-December.txt
 [2024a]: https://mm.icann.org/pipermail/tz-announce/2024-February.txt
 
-
 # 0.9.2
 
 - Time zone database updated to 2023c. For your convenience here are the
@@ -112,7 +112,6 @@
   `tool/encode_dart.dart`.
 
 [2021a]: https://mm.icann.org/pipermail/tz-announce/2021-January/000065.html
-
 
 # 0.7.0
 
