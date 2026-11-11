@@ -5,6 +5,7 @@
 - Preserve the active time zone offset at the start of filtered data.
 - Close standalone HTTP clients and report unsuccessful database downloads.
 - Validate serialized database entries and replace the active database atomically.
+- Preserve the active TZif offset at Dart DateTime limits.
 
 ## 0.11.2
 
