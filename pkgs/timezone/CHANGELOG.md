@@ -6,6 +6,8 @@
 - Close standalone HTTP clients and report unsuccessful database downloads.
 - Validate serialized database entries and replace the active database atomically.
 
+- Correct TZif section parsing and validate truncated or malformed records.
+
 ## 0.11.2
 
 - Update timezone database to 2026c.
