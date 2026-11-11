@@ -5,6 +5,7 @@
 - Preserve the active time zone offset at the start of filtered data.
 - Close standalone HTTP clients and report unsuccessful database downloads.
 - Validate serialized database entries and replace the active database atomically.
+- Speed up time zone lookups while preserving existing Location behavior.
 
 ## 0.11.2
 
