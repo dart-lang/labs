@@ -1,0 +1,15 @@
+# Below are suggested reviewers for PRs to packages in this repository.
+#
+# These are suggestions; it is fine to have your changes reviewed by someone
+# else.
+
+# Global owners
+*                               @dart-lang/dart-ecosystem-team
+
+pkgs/appengine                  @dart-lang/dart-pub-team
+pkgs/gcloud                     @dart-lang/dart-pub-team
+pkgs/io_file                    @brianquinlan
+pkgs/jot                        @dart-lang/dart-ecosystem-team
+pkgs/native_synchronization     @mraleph @dart-lang/dart-native-runtime-team
+pkgs/timezone                   @brianquinlan @dart-lang/interop-team
+pkgs/unix_api                   @brianquinlan
