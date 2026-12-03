@@ -116,15 +116,7 @@ Location tzfileLocationToNativeLocation(tzfile.Location loc) {
       transitionZone.add(loc.transitionZone[i]);
     } else {
       // Later transitions can influence the fallback before the first one.
-      if (initialZone == null) {
-        final source = Location(
-          loc.name,
-          loc.transitionAt,
-          loc.transitionZone,
-          zones,
-        );
-        initialZone = zones.indexOf(source.timeZone(-_maxSecondsSinceEpoch));
-      }
+      initialZone ??= _firstZoneIndex(zones, loc.transitionZone);
       break;
     }
   }
@@ -133,4 +125,22 @@ Location tzfileLocationToNativeLocation(tzfile.Location loc) {
     transitionZone.insert(0, initialZone);
   }
   return Location(loc.name, transitionAt, transitionZone, zones);
+}
+
+/// The zone index that [Location] uses before the first transition.
+///
+/// Mirrors `Location._firstZone`; returns null when there are no zones.
+int? _firstZoneIndex(List<TimeZone> zones, List<int> transitionZone) {
+  if (zones.isEmpty) return null;
+  if (!transitionZone.contains(0)) return 0;
+  final first = transitionZone.first;
+  if (zones[first].isDst) {
+    for (var zi = first - 1; zi >= 0; zi--) {
+      if (!zones[zi].isDst) return zi;
+    }
+  }
+  for (final zi in transitionZone) {
+    if (!zones[zi].isDst) return zi;
+  }
+  return 0;
 }
