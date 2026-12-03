@@ -92,15 +92,6 @@ FilteredLocationDatabase filterTimeZoneData(
 
 /// Convert [tzfile.Location] to [Location]
 Location tzfileLocationToNativeLocation(tzfile.Location loc) {
-  // convert to milliseconds
-  final transitionAt = loc.transitionAt
-      .map(
-        (i) => (i < -_maxSecondsSinceEpoch)
-            ? -_maxMillisecondsSinceEpoch
-            : i * 1000,
-      )
-      .toList();
-
   final zones = <TimeZone>[];
 
   for (final z in loc.zones) {
@@ -113,5 +104,43 @@ Location tzfileLocationToNativeLocation(tzfile.Location loc) {
     );
   }
 
-  return Location(loc.name, transitionAt, loc.transitionZone, zones);
+  final transitionAt = <int>[];
+  final transitionZone = <int>[];
+  int? initialZone;
+  for (var i = 0; i < loc.transitionAt.length; i++) {
+    final seconds = loc.transitionAt[i];
+    if (seconds <= -_maxSecondsSinceEpoch) {
+      initialZone = loc.transitionZone[i];
+    } else if (seconds <= _maxSecondsSinceEpoch) {
+      transitionAt.add(seconds * 1000);
+      transitionZone.add(loc.transitionZone[i]);
+    } else {
+      // Later transitions can influence the fallback before the first one.
+      initialZone ??= _firstZoneIndex(zones, loc.transitionZone);
+      break;
+    }
+  }
+  if (initialZone != null) {
+    transitionAt.insert(0, -_maxMillisecondsSinceEpoch);
+    transitionZone.insert(0, initialZone);
+  }
+  return Location(loc.name, transitionAt, transitionZone, zones);
+}
+
+/// The zone index that [Location] uses before the first transition.
+///
+/// Mirrors `Location._firstZone`; returns null when there are no zones.
+int? _firstZoneIndex(List<TimeZone> zones, List<int> transitionZone) {
+  if (zones.isEmpty) return null;
+  if (!transitionZone.contains(0)) return 0;
+  final first = transitionZone.first;
+  if (zones[first].isDst) {
+    for (var zi = first - 1; zi >= 0; zi--) {
+      if (!zones[zi].isDst) return zi;
+    }
+  }
+  for (final zi in transitionZone) {
+    if (!zones[zi].isDst) return zi;
+  }
+  return 0;
 }
