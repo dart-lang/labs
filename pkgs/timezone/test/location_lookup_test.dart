@@ -1,0 +1,185 @@
+// Copyright (c) 2026, the Dart project authors.  Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+@TestOn('vm')
+library;
+
+import 'package:test/test.dart';
+import 'package:timezone/timezone.dart';
+
+void main() {
+  const winter = TimeZone(
+    Duration(hours: 2),
+    isDst: false,
+    abbreviation: 'IST',
+  );
+  const summer = TimeZone(Duration(hours: 3), isDst: true, abbreviation: 'IDT');
+
+  test('timeZone agrees with lookupTimeZone across transition boundaries', () {
+    final first = DateTime.utc(2026, 3, 27).millisecondsSinceEpoch;
+    final second = DateTime.utc(2026, 10, 25).millisecondsSinceEpoch;
+    final location = Location('test/jerusalem', [first, second], [1, 0], [
+      winter,
+      summer,
+    ]);
+    for (final timestamp in [
+      minTime,
+      first - 1,
+      first,
+      first + 1,
+      second - 1,
+      second,
+      second + 1,
+      maxTime - 1,
+    ]) {
+      expect(
+        location.timeZone(timestamp),
+        location.lookupTimeZone(timestamp).timeZone,
+        reason: 'timeZone mismatch at $timestamp',
+      );
+    }
+    expect(location.timeZone(first - 1), winter);
+    expect(location.timeZone(first), summer);
+    expect(location.timeZone(second), winter);
+  });
+
+  test('timeZone honors overrides of lookupTimeZone', () {
+    expect(_CustomLocation(winter).timeZone(0), winter);
+  });
+
+  test('pre-transition lookups see changes to the supplied zones', () {
+    final zones = [winter];
+    final location = Location('test/mutable', [], [], zones);
+    expect(location.timeZone(0), winter);
+    zones[0] = summer;
+    expect(location.timeZone(0), summer);
+    expect(location.lookupTimeZone(0).timeZone, summer);
+  });
+
+  test('cached current interval matches its exact transition boundaries', () {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final location = Location(
+      'test/current',
+      [now - 60000, now + 60000],
+      [0, 1],
+      [winter, summer],
+    );
+    expect(location.timeZone(now), winter);
+    expect(location.lookupTimeZone(now).start, now - 60000);
+    expect(location.lookupTimeZone(now).end, now + 60000);
+    expect(location.timeZone(now + 60000), summer);
+  });
+
+  group('cached current interval with many transitions', () {
+    const hour = 3600000;
+    const zones = [
+      winter,
+      summer,
+      TimeZone(Duration(hours: 4), isDst: true, abbreviation: 'X4'),
+      TimeZone(Duration(hours: 5), isDst: false, abbreviation: 'X5'),
+    ];
+
+    void expectMatchesLinearScan(Location location, int now) {
+      final at = location.transitionAt;
+      final probes = {
+        now,
+        for (final t in at) ...[t - 1, t, t + 1],
+      };
+      for (final t in probes) {
+        var index = -1;
+        for (var i = 0; i < at.length; i++) {
+          if (at[i] <= t) index = i;
+        }
+        final expected = index == -1
+            ? zones[0]
+            : zones[location.transitionZone[index]];
+        expect(location.timeZone(t), expected, reason: 'zone at $t');
+      }
+    }
+
+    test('now in a middle interval', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final location = Location(
+        'test/middle',
+        [for (var i = -3; i <= 3; i++) now + i * hour - hour ~/ 2],
+        [0, 1, 2, 3, 2, 1, 0],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[3]);
+      expect(current.start, now - hour ~/ 2);
+      expect(current.end, now + hour ~/ 2);
+      expectMatchesLinearScan(location, now);
+    });
+
+    test('now after the last transition', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final location = Location(
+        'test/after-last',
+        [for (var i = 6; i >= 1; i--) now - i * hour],
+        [0, 1, 2, 3, 2, 1],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[1]);
+      expect(current.start, now - hour);
+      expect(current.end, maxTime);
+      expectMatchesLinearScan(location, now);
+    });
+
+    test('duplicate transition timestamp uses the later entry', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final duplicate = now - hour;
+      final location = Location(
+        'test/duplicate',
+        [
+          now - 3 * hour,
+          now - 2 * hour,
+          duplicate,
+          duplicate,
+          now + hour,
+          now + 2 * hour,
+        ],
+        [0, 1, 2, 3, 1, 0],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[3]);
+      expect(current.start, duplicate);
+      expect(current.end, now + hour);
+      expect(location.timeZone(duplicate), zones[3]);
+      expectMatchesLinearScan(location, now);
+    });
+  });
+
+  test(
+    'pre-first and transitionless locations preserve their initial zone',
+    () {
+      final later = DateTime.utc(2035).millisecondsSinceEpoch;
+      final beforeFirst = Location('test/pre-first', [later], [1], [
+        winter,
+        summer,
+      ]);
+      expect(beforeFirst.timeZone(later - 1), winter);
+      expect(beforeFirst.lookupTimeZone(later - 1).timeZone, winter);
+      expect(beforeFirst.timeZone(later), summer);
+
+      final fixed = Location('test/fixed', [], [], [winter]);
+      expect(fixed.timeZone(0), winter);
+      expect(fixed.lookupTimeZone(0).timeZone, winter);
+      final empty = Location('test/empty', [], [], []);
+      expect(empty.timeZone(0), TimeZone.UTC);
+      expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
+    },
+  );
+}
+
+class _CustomLocation extends Location {
+  _CustomLocation(this.zone) : super('test/custom', [], [], []);
+  final TimeZone zone;
+
+  @override
+  TzInstant lookupTimeZone(int millisecondsSinceEpoch) =>
+      TzInstant(zone, minTime, maxTime);
+}
