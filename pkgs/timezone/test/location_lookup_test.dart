@@ -71,6 +71,88 @@ void main() {
     expect(location.timeZone(now + 60000), summer);
   });
 
+  group('cached current interval with many transitions', () {
+    const hour = 3600000;
+    const zones = [
+      winter,
+      summer,
+      TimeZone(Duration(hours: 4), isDst: true, abbreviation: 'X4'),
+      TimeZone(Duration(hours: 5), isDst: false, abbreviation: 'X5'),
+    ];
+
+    void expectMatchesLinearScan(Location location, int now) {
+      final at = location.transitionAt;
+      final probes = {
+        now,
+        for (final t in at) ...[t - 1, t, t + 1],
+      };
+      for (final t in probes) {
+        var index = -1;
+        for (var i = 0; i < at.length; i++) {
+          if (at[i] <= t) index = i;
+        }
+        final expected = index == -1
+            ? zones[0]
+            : zones[location.transitionZone[index]];
+        expect(location.timeZone(t), expected, reason: 'zone at $t');
+      }
+    }
+
+    test('now in a middle interval', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final location = Location(
+        'test/middle',
+        [for (var i = -3; i <= 3; i++) now + i * hour - hour ~/ 2],
+        [0, 1, 2, 3, 2, 1, 0],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[3]);
+      expect(current.start, now - hour ~/ 2);
+      expect(current.end, now + hour ~/ 2);
+      expectMatchesLinearScan(location, now);
+    });
+
+    test('now after the last transition', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final location = Location(
+        'test/after-last',
+        [for (var i = 6; i >= 1; i--) now - i * hour],
+        [0, 1, 2, 3, 2, 1],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[1]);
+      expect(current.start, now - hour);
+      expect(current.end, maxTime);
+      expectMatchesLinearScan(location, now);
+    });
+
+    test('duplicate transition timestamp uses the later entry', () {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final duplicate = now - hour;
+      final location = Location(
+        'test/duplicate',
+        [
+          now - 3 * hour,
+          now - 2 * hour,
+          duplicate,
+          duplicate,
+          now + hour,
+          now + 2 * hour,
+        ],
+        [0, 1, 2, 3, 1, 0],
+        zones,
+      );
+      final current = location.lookupTimeZone(now);
+      expect(current.timeZone, zones[3]);
+      expect(current.start, duplicate);
+      expect(current.end, now + hour);
+      expect(location.timeZone(duplicate), zones[3]);
+      expectMatchesLinearScan(location, now);
+    });
+  });
+
   test(
     'pre-first and transitionless locations preserve their initial zone',
     () {
