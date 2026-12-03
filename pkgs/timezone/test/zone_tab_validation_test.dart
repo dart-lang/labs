@@ -2,9 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-@TestOn('vm')
-library;
-
 import 'package:test/test.dart';
 import 'package:timezone/tzdata.dart' as tzdata;
 
@@ -30,6 +27,25 @@ void main() {
     'IL',
   ]) {
     test('zone.tab rejects malformed coordinates: $line', () {
+      expect(
+        () => tzdata.LocationDescription.fromString(line),
+        throwsFormatException,
+      );
+    });
+  }
+
+  for (final line in [
+    '	+3146+03514	Asia/Jerusalem',
+    ' 	+3146+03514	Asia/Jerusalem',
+    'IL	+3146+03514	',
+    'IL	+3146+03514	  ',
+    'US,	+3146+03514	Asia/Jerusalem',
+    ',US	+3146+03514	Asia/Jerusalem',
+    'US,,IL	+3146+03514	Asia/Jerusalem',
+    'US, 	+3146+03514	Asia/Jerusalem',
+    'IL	+3146+03514	Asia/Jerusalem	comment	extra',
+  ]) {
+    test('zone.tab rejects malformed records: $line', () {
       expect(
         () => tzdata.LocationDescription.fromString(line),
         throwsFormatException,

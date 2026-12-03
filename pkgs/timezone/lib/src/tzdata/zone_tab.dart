@@ -30,10 +30,13 @@ class LocationDescription {
 
   factory LocationDescription.fromString(String line) {
     final parts = line.split('\t');
-    if (parts.length < 3 || parts[0].isEmpty || parts[2].isEmpty) {
+    if (parts.length < 3 || parts.length > 4 || parts[2].trim().isEmpty) {
       throw FormatException('Invalid zone.tab record', line);
     }
     final countryCodes = parts[0].split(',');
+    if (countryCodes.any((code) => code.trim().isEmpty)) {
+      throw FormatException('Invalid zone.tab country codes', line);
+    }
     final name = parts[2];
     final comments = parts.length > 3 ? parts[3] : '';
 
@@ -56,20 +59,20 @@ class LocationDescription {
     }
     final longSeconds = longSecondsRaw != null ? int.parse(longSecondsRaw) : 0;
 
-    final latitude = latSign * (latDeg + (latMinutes + (latSeconds / 60)) / 60);
-    final longitude =
-        longSign * (longDeg + (longMinutes + (longSeconds / 60)) / 60);
-
     if (latDeg > 90 ||
         longDeg > 180 ||
         latMinutes >= 60 ||
         latSeconds >= 60 ||
         longMinutes >= 60 ||
         longSeconds >= 60 ||
-        latitude.abs() > 90 ||
-        longitude.abs() > 180) {
+        (latDeg == 90 && (latMinutes > 0 || latSeconds > 0)) ||
+        (longDeg == 180 && (longMinutes > 0 || longSeconds > 0))) {
       throw FormatException('Out-of-range zone.tab coordinates', line);
     }
+
+    final latitude = latSign * (latDeg + (latMinutes + (latSeconds / 60)) / 60);
+    final longitude =
+        longSign * (longDeg + (longMinutes + (longSeconds / 60)) / 60);
 
     return LocationDescription(
       name,
