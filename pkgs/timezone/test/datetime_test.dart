@@ -303,6 +303,61 @@ Future<void> main() async {
     });
   });
 
+  group('parse', () {
+    final berlin = getLocation('Europe/Berlin');
+
+    test('string without offset is wall time in location', () {
+      final t = TZDateTime.parse(berlin, '2026-03-30T17:00');
+      expect(t.toString(), '2026-03-30 17:00:00.000+0200');
+      expect(t, TZDateTime(berlin, 2026, 3, 30, 17));
+    });
+
+    test('same string in different locations is a different instant', () {
+      final t1 = TZDateTime.parse(newYork, '2022-01-23 15:00');
+      final t2 = TZDateTime.parse(la, '2022-01-23 15:00');
+      expect(t1.toString(), '2022-01-23 15:00:00.000-0500');
+      expect(t2.toString(), '2022-01-23 15:00:00.000-0800');
+    });
+
+    test('date only string is midnight in location', () {
+      final t = TZDateTime.parse(berlin, '20260330');
+      expect(t.toString(), '2026-03-30 00:00:00.000+0200');
+    });
+
+    test('fractional seconds are kept', () {
+      final t = TZDateTime.parse(la, '2010-01-02 03:04:05.006007');
+      expect(t, TZDateTime(la, 2010, 1, 2, 3, 4, 5, 6, 7));
+    });
+
+    test('Z string is converted to location', () {
+      final t = TZDateTime.parse(berlin, '2026-03-30T15:00Z');
+      expect(t.toString(), '2026-03-30 17:00:00.000+0200');
+    });
+
+    test('offset string is converted to location', () {
+      final t = TZDateTime.parse(berlin, '2026-03-30T11:00:00-0400');
+      expect(t.toString(), '2026-03-30 17:00:00.000+0200');
+    });
+
+    test('time in a DST gap matches the constructor', () {
+      final t = TZDateTime.parse(newYork, '2026-03-08T02:30');
+      expect(t, TZDateTime(newYork, 2026, 3, 8, 2, 30));
+    });
+
+    test('time in a DST overlap matches the constructor', () {
+      final t = TZDateTime.parse(newYork, '2026-11-01T01:30');
+      expect(t, TZDateTime(newYork, 2026, 11, 1, 1, 30));
+    });
+
+    test('invalid string throws FormatException', () {
+      expect(
+        () => TZDateTime.parse(berlin, '2026-03-30T'),
+        throwsFormatException,
+      );
+      expect(() => TZDateTime.parse(berlin, ''), throwsFormatException);
+    });
+  });
+
   group('Timezones', () {
     test('getLocation throws $LocationNotFoundException for unrecognized '
         'timezone', () {

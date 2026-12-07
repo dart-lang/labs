@@ -294,7 +294,12 @@ class TZDateTime implements DateTime {
   /// * `"-123450101 00:00:00 Z"`: in the year -12345.
   /// * `"2002-02-27T14:00:00-0500"`: Same as `"2002-02-27T19:00:00Z"`
   static TZDateTime parse(Location location, String formattedString) {
-    return TZDateTime.from(DateTime.parse(formattedString), location);
+    final parsed = DateTime.parse(formattedString);
+    if (parsed.isUtc) return TZDateTime.from(parsed, location);
+    final wallTime =
+        DateTime.tryParse('${formattedString}Z') ??
+        DateTime.parse('${formattedString}T00Z');
+    return TZDateTime.from(_utcFromLocalDateTime(wallTime, location), location);
   }
 
   /// Returns this DateTime value in the UTC time zone.

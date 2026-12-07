@@ -3,6 +3,10 @@
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.
+- **Behavior change:** `TZDateTime.parse` now reads a string without a UTC
+  offset as wall time in the given location, the same as the `TZDateTime`
+  constructor, instead of in the machine's local time zone
+  ([#397](https://github.com/dart-lang/labs/issues/397)).
 
 ## 0.11.2
 
