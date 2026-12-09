@@ -31,9 +31,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@774a0b28c2dcf6d618a8dde293ef1e78dd2c751a # cache-sdk
         with:
-          sdk: dev
+          sdk: stable
       - run: dart pub get
       - run: dart analyze --fatal-infos
       - run: dart format --output=none --set-exit-if-changed .
@@ -42,14 +42,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [dev]
+        sdk: [stable]
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-11-arm, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@774a0b28c2dcf6d618a8dde293ef1e78dd2c751a # cache-sdk
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart test --reporter=failures-only --test-randomize-ordering-seed=random --platform vm
@@ -62,23 +62,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@774a0b28c2dcf6d618a8dde293ef1e78dd2c751a # cache-sdk
         with:
-          sdk: dev
+          sdk: stable
       - run: dart --profiler --profile_period=50 test --reporter=failures-only --test-randomize-ordering-seed=random --platform vm
 
   desktop-vm-benchmark:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [dev]
+        sdk: [stable]
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@774a0b28c2dcf6d618a8dde293ef1e78dd2c751a # cache-sdk
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -99,7 +99,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          channel: master
+          channel: stable
       - name: Enable KVM group perms
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -127,7 +127,7 @@ jobs:
           persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
-          channel: master
+          channel: stable
       - uses: futureware-tech/simulator-action@c768f52966d5f70335ec77881f9806b24a52f80e
         with:
           os: iOS
@@ -143,7 +143,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@774a0b28c2dcf6d618a8dde293ef1e78dd2c751a # cache-sdk
         with:
-          sdk: dev
+          sdk: stable
       - run: dart test --reporter=failures-only --test-randomize-ordering-seed=random --platform chrome
