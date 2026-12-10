@@ -6,6 +6,8 @@
 - Close standalone HTTP clients and report unsuccessful database downloads.
 - Validate serialized database entries and replace the active database atomically.
 - Reject malformed coordinates in IANA zone.tab files.
+- Speed up time zone lookups while preserving existing Location behavior.
+- Correct TZif section parsing and validate truncated or malformed records.
 
 ## 0.11.2
 
