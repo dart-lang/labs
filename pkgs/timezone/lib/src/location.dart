@@ -90,29 +90,18 @@ class Location {
 
   /// translate instant in time expressed as milliseconds since
   /// January 1, 1970 00:00:00 to UTC.
+  ///
+  /// A local time that is skipped or repeated at a transition is resolved in
+  /// the same way as by the `TZDateTime` constructor.
   int translateToUtc(int millisecondsSinceEpoch) {
-    final t = lookupTimeZone(millisecondsSinceEpoch);
-    final tz = t.timeZone;
-    final start = t.start;
-    final end = t.end;
-
-    var utc = millisecondsSinceEpoch;
-
-    final offset = tz.offset.inMilliseconds;
-    if (offset != 0) {
-      utc -= offset;
-
-      if (utc < start) {
-        utc =
-            millisecondsSinceEpoch -
-            lookupTimeZone(start - 1).timeZone.offset.inMilliseconds;
-      } else if (utc >= end) {
-        utc =
-            millisecondsSinceEpoch -
-            lookupTimeZone(end).timeZone.offset.inMilliseconds;
-      }
+    final localOffset = timeZone(millisecondsSinceEpoch).offset.inMilliseconds;
+    final adjustedInstant = millisecondsSinceEpoch - localOffset;
+    final adjustedOffset = timeZone(adjustedInstant).offset.inMilliseconds;
+    var utc = millisecondsSinceEpoch - adjustedOffset;
+    if (localOffset < adjustedOffset &&
+        adjustedOffset != timeZone(utc).offset.inMilliseconds) {
+      utc = adjustedInstant;
     }
-
     return utc;
   }
 
@@ -151,24 +140,11 @@ class Location {
 
   /// timeZoneFromLocal method returns [TimeZone] in use at an instant in time
   /// expressed as milliseconds since January 1, 1970 00:00:00.
+  ///
+  /// This is the time zone in use at the instant which [translateToUtc]
+  /// returns.
   TimeZone timeZoneFromLocal(int millisecondsSinceEpoch) {
-    final t = lookupTimeZone(millisecondsSinceEpoch);
-    var tz = t.timeZone;
-    final start = t.start;
-    final end = t.end;
-
-    final offset = tz.offset.inMilliseconds;
-    if (offset != 0) {
-      final utc = millisecondsSinceEpoch - offset;
-
-      if (utc < start) {
-        tz = lookupTimeZone(start - 1).timeZone;
-      } else if (utc >= end) {
-        tz = lookupTimeZone(end).timeZone;
-      }
-    }
-
-    return tz;
+    return timeZone(translateToUtc(millisecondsSinceEpoch));
   }
 
   /// This method returns the [TimeZone] to use for times before the first
