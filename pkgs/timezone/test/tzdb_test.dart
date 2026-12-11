@@ -241,4 +241,73 @@ void main() {
     expect(location.transitionAt, [1000, 1000]);
     expect(location.timeZone(1000).abbreviation, 'DST');
   });
+
+  group('tzdbSerialize validation', () {
+    test('rejects non-ASCII zone abbreviations', () {
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/NonAsciiAbbr', [], [], [
+            const TimeZone(Duration.zero, isDst: false, abbreviation: 'MÉS'),
+          ]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects NUL bytes in zone abbreviations', () {
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/NulAbbr', [], [], [
+            const TimeZone(Duration.zero, isDst: false, abbreviation: 'A\x00B'),
+          ]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects more than 256 distinct abbreviations', () {
+      final zones = [
+        for (var i = 0; i < 257; i++)
+          TimeZone(Duration.zero, isDst: false, abbreviation: 'Z$i'),
+      ];
+      final db = LocationDatabase()
+        ..add(Location('Test/ManyAbbr', [], [], zones));
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects mismatched transitionAt and transitionZone lengths', () {
+      final future1 = DateTime.utc(2099).millisecondsSinceEpoch;
+      final future2 = DateTime.utc(2100).millisecondsSinceEpoch;
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/Mismatch', [future1, future2], [0], [TimeZone.UTC]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects out-of-range transitionZone indices', () {
+      final future = DateTime.utc(2099).millisecondsSinceEpoch;
+      final db = LocationDatabase()
+        ..add(Location('Test/BadZoneIdx', [future], [1], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(db), throwsFormatException);
+
+      final manyZones = [
+        for (var i = 0; i < 257; i++)
+          const TimeZone(Duration.zero, isDst: false, abbreviation: 'Z'),
+      ];
+      final db257 = LocationDatabase()
+        ..add(Location('Test/Zone256', [future], [256], manyZones));
+      expect(() => tzdbSerialize(db257), throwsFormatException);
+    });
+
+    test('rejects unsorted or out-of-range transition timestamps', () {
+      final unsorted = LocationDatabase()
+        ..add(Location('Test/Unsorted', [2000, 1000], [0, 0], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(unsorted), throwsFormatException);
+
+      final outOfRange = LocationDatabase()
+        ..add(
+          Location('Test/OutOfRange', [maxTime + 1000], [0], [TimeZone.UTC]),
+        );
+      expect(() => tzdbSerialize(outOfRange), throwsFormatException);
+    });
+  });
 }
