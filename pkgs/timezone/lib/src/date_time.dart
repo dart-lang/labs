@@ -309,6 +309,14 @@ class TZDateTime implements DateTime {
   @override
   TZDateTime toLocal() => isLocal ? this : TZDateTime.from(native, local);
 
+  static String _sixDigits(int n) {
+    assert(n < -9999 || n > 9999);
+    final absN = n.abs();
+    final sign = n < 0 ? '-' : '+';
+    if (absN >= 100000) return '$sign$absN';
+    return '${sign}0$absN';
+  }
+
   static String _fourDigits(int n) {
     final absN = n.abs();
     final sign = n < 0 ? '-' : '';
@@ -363,7 +371,9 @@ class TZDateTime implements DateTime {
   String _toString({bool iso8601 = true}) {
     final offset = timeZone.offset;
 
-    final y = _fourDigits(year);
+    final y = (iso8601 && (year < -9999 || year > 9999))
+        ? _sixDigits(year)
+        : _fourDigits(year);
     final m = _twoDigits(month);
     final d = _twoDigits(day);
     final sep = iso8601 ? 'T' : ' ';

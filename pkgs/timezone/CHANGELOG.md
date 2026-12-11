@@ -8,6 +8,8 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- Format years outside `-9999..9999` as signed six-digit years in
+  `TZDateTime.toIso8601String()`.
 
 ## 0.11.2
 
