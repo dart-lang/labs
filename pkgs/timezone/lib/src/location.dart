@@ -204,8 +204,7 @@ class Location {
     }
 
     // case 3
-    for (final zi in transitionZone) {
-      final z = zones[zi];
+    for (final z in zones) {
       if (!z.isDst) {
         return z;
       }
