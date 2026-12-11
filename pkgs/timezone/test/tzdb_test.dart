@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/src/tzdb.dart';
@@ -244,5 +245,131 @@ void main() {
     final location = tzdbDeserialize(tzdbSerialize(db)).single;
     expect(location.transitionAt, [1000, 1000]);
     expect(location.timeZone(1000).abbreviation, 'DST');
+  });
+
+  group('tzdbSerialize validation', () {
+    test('accepts the largest values the format can hold', () {
+      // 256 zones with 256 distinct abbreviations, the int32 offset limits,
+      // the highest ASCII character, and the first and last valid instant.
+      final zones = [
+        for (var i = 0; i < 254; i++)
+          TimeZone(Duration.zero, isDst: false, abbreviation: 'Z$i'),
+        const TimeZone(
+          Duration(seconds: -0x80000000),
+          isDst: false,
+          abbreviation: 'LOW',
+        ),
+        const TimeZone(
+          Duration(seconds: 0x7fffffff),
+          isDst: true,
+          abbreviation: '\x7f',
+        ),
+      ];
+      final db = LocationDatabase()
+        ..add(Location('Test/Limits', [minTime, maxTime], [254, 255], zones));
+      final location = tzdbDeserialize(tzdbSerialize(db)).single;
+      expect(location.zones, zones);
+      expect(location.transitionAt, [minTime, maxTime]);
+      expect(location.transitionZone, [254, 255]);
+    });
+
+    test('rejects non-ASCII zone abbreviations', () {
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/NonAsciiAbbr', [], [], [
+            const TimeZone(Duration.zero, isDst: false, abbreviation: 'MÉS'),
+          ]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects NUL bytes in zone abbreviations', () {
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/NulAbbr', [], [], [
+            const TimeZone(Duration.zero, isDst: false, abbreviation: 'A\x00B'),
+          ]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects more than 256 distinct abbreviations', () {
+      final zones = [
+        for (var i = 0; i < 257; i++)
+          TimeZone(Duration.zero, isDst: false, abbreviation: 'Z$i'),
+      ];
+      final db = LocationDatabase()
+        ..add(Location('Test/ManyAbbr', [], [], zones));
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects mismatched transitionAt and transitionZone lengths', () {
+      final future1 = DateTime.utc(2099).millisecondsSinceEpoch;
+      final future2 = DateTime.utc(2100).millisecondsSinceEpoch;
+      final db = LocationDatabase()
+        ..add(
+          Location('Test/Mismatch', [future1, future2], [0], [TimeZone.UTC]),
+        );
+      expect(() => tzdbSerialize(db), throwsFormatException);
+    });
+
+    test('rejects zone offsets outside int32 range', () {
+      final tooLarge = LocationDatabase()
+        ..add(
+          Location('Test/OffsetHigh', [], [], const [
+            TimeZone(
+              Duration(seconds: 0x80000000),
+              isDst: false,
+              abbreviation: 'HI',
+            ),
+          ]),
+        );
+      expect(() => tzdbSerialize(tooLarge), throwsFormatException);
+
+      final tooSmall = LocationDatabase()
+        ..add(
+          Location('Test/OffsetLow', [], [], const [
+            TimeZone(
+              Duration(seconds: -0x80000001),
+              isDst: false,
+              abbreviation: 'LO',
+            ),
+          ]),
+        );
+      expect(() => tzdbSerialize(tooSmall), throwsFormatException);
+    });
+
+    test('rejects out-of-range transitionZone indices', () {
+      final future = DateTime.utc(2099).millisecondsSinceEpoch;
+      final db = LocationDatabase()
+        ..add(Location('Test/BadZoneIdx', [future], [1], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(db), throwsFormatException);
+
+      final negativeIdx = LocationDatabase()
+        ..add(Location('Test/NegZoneIdx', [future], [-1], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(negativeIdx), throwsFormatException);
+
+      final manyZones = [
+        for (var i = 0; i < 257; i++)
+          const TimeZone(Duration.zero, isDst: false, abbreviation: 'Z'),
+      ];
+      final db257 = LocationDatabase()
+        ..add(Location('Test/Zone256', [future], [256], manyZones));
+      expect(() => tzdbSerialize(db257), throwsFormatException);
+    });
+
+    test('rejects unsorted or out-of-range transition timestamps', () {
+      final unsorted = LocationDatabase()
+        ..add(Location('Test/Unsorted', [2000, 1000], [0, 0], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(unsorted), throwsFormatException);
+
+      final tooHigh = LocationDatabase()
+        ..add(Location('Test/TooHigh', [maxTime + 1000], [0], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(tooHigh), throwsFormatException);
+
+      final tooLow = LocationDatabase()
+        ..add(Location('Test/TooLow', [minTime - 1000], [0], [TimeZone.UTC]));
+      expect(() => tzdbSerialize(tooLow), throwsFormatException);
+    });
   });
 }
