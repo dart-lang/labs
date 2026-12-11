@@ -1,5 +1,6 @@
 ## 0.11.3-wip
 
+- Fix `Location.translateToUtc` and `Location.timeZoneFromLocal` around DST transitions and closely spaced transitions.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.

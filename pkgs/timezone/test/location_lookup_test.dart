@@ -6,6 +6,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart';
 
 void main() {
@@ -173,6 +174,77 @@ void main() {
       expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
     },
   );
+
+  group('translateToUtc and timeZoneFromLocal', () {
+    setUpAll(tz_data.initializeTimeZones);
+
+    test('negative-offset DST spring-forward pushes forward consistently', () {
+      final detroit = getLocation('America/Detroit');
+      final localMs = DateTime.utc(2023, 3, 12, 2, 30).millisecondsSinceEpoch;
+      final utcMs = detroit.translateToUtc(localMs);
+      expect(
+        utcMs,
+        equals(TZDateTime(detroit, 2023, 3, 12, 2, 30).millisecondsSinceEpoch),
+      );
+      expect(
+        detroit.timeZoneFromLocal(localMs),
+        equals(detroit.timeZone(utcMs)),
+      );
+    });
+
+    test('positive-offset DST spring-forward matches timeZone(utc)', () {
+      final berlin = getLocation('Europe/Berlin');
+      final berlinLocal = DateTime.utc(
+        2023,
+        3,
+        26,
+        2,
+        30,
+      ).millisecondsSinceEpoch;
+      final berlinUtc = berlin.translateToUtc(berlinLocal);
+      expect(
+        berlin.timeZoneFromLocal(berlinLocal),
+        equals(berlin.timeZone(berlinUtc)),
+      );
+
+      final london = getLocation('Europe/London');
+      final londonLocal = DateTime.utc(
+        2023,
+        3,
+        26,
+        1,
+        30,
+      ).millisecondsSinceEpoch;
+      final londonUtc = london.translateToUtc(londonLocal);
+      expect(
+        london.timeZoneFromLocal(londonLocal),
+        equals(london.timeZone(londonUtc)),
+      );
+    });
+
+    test('handles closely spaced transitions smaller than the offset', () {
+      const z0 = TimeZone(
+        Duration(hours: 10),
+        isDst: false,
+        abbreviation: 'Z0',
+      );
+      const z1 = TimeZone(
+        Duration(hours: 11),
+        isDst: false,
+        abbreviation: 'Z1',
+      );
+      const z2 = TimeZone(
+        Duration(hours: 12),
+        isDst: false,
+        abbreviation: 'Z2',
+      );
+      final loc = Location('test/close', [0, 3600000], [1, 2], [z0, z1, z2]);
+      // True UTC = -5h is in z0 (+10h), so local = +5h.
+      const localMs = 5 * 3600000;
+      expect(loc.translateToUtc(localMs), equals(-5 * 3600000));
+      expect(loc.timeZoneFromLocal(localMs), equals(z0));
+    });
+  });
 }
 
 class _CustomLocation extends Location {
