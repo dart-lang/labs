@@ -8,6 +8,9 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- Compare `Location` with `==` in `TZDateTime.isUtc` and `TZDateTime.isLocal` so
+  `getLocation('Etc/UTC')` and cross-isolate `Location` instances behave
+  consistently.
 
 ## 0.11.2
 
