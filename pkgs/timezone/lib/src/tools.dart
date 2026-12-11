@@ -33,6 +33,9 @@ FilteredLocationDatabase filterTimeZoneData(
   if (dateFrom > dateTo) {
     throw ArgumentError('dateFrom must not be after dateTo');
   }
+  final effectiveDateFrom = dateFrom < TZDateTime.minMillisecondsSinceEpoch
+      ? TZDateTime.minMillisecondsSinceEpoch
+      : dateFrom;
 
   final report = FilterReport();
   final result = LocationDatabase();
@@ -48,18 +51,24 @@ FilteredLocationDatabase filterTimeZoneData(
     final transitionCount = l.transitionAt.length;
     report.originalTransitionsCount += transitionCount;
 
+    if (l.zones.isEmpty) {
+      result.add(Location(l.name, const [], const [], l.zones));
+      report.newLocationsCount++;
+      continue;
+    }
+
     final newTransitionAt = <int>[];
     final newTransitionZone = <int>[];
 
-    // Locate the first transition strictly after dateFrom. The state at
-    // dateFrom is determined by the *previous* transition, not the next one.
-    // Retaining that state at minTime lets the trimmed database answer
-    // queries at the beginning of the requested window correctly.
+    // Locate the first transition strictly after effectiveDateFrom. The state
+    // at effectiveDateFrom is determined by the *previous* transition, not the
+    // next one. Retaining that state at minTime lets the trimmed database
+    // answer queries at the beginning of the requested window correctly.
     var lo = 0;
     var hi = transitionCount;
     while (lo < hi) {
       final mid = lo + (hi - lo) ~/ 2;
-      if (l.transitionAt[mid] <= dateFrom) {
+      if (l.transitionAt[mid] <= effectiveDateFrom) {
         lo = mid + 1;
       } else {
         hi = mid;
@@ -69,12 +78,13 @@ FilteredLocationDatabase filterTimeZoneData(
     if (lo > 0) {
       newTransitionAt.add(TZDateTime.minMillisecondsSinceEpoch);
       newTransitionZone.add(l.transitionZone[lo - 1]);
-    } else if (transitionCount > 0 && dateFrom < l.transitionAt.first) {
+    } else if (transitionCount > 0 &&
+        effectiveDateFrom < l.transitionAt.first) {
       // The state before the first transition is not necessarily zones[0].
       // It depends on the original transition list's DST fallback rules.
       // Preserve it explicitly even when filtering out later transitions.
       newTransitionAt.add(TZDateTime.minMillisecondsSinceEpoch);
-      newTransitionZone.add(l.zones.indexOf(l.timeZone(dateFrom)));
+      newTransitionZone.add(l.zones.indexOf(l.timeZone(effectiveDateFrom)));
     }
 
     for (var i = lo; i < transitionCount && l.transitionAt[i] <= dateTo; i++) {
