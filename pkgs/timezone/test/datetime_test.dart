@@ -282,7 +282,20 @@ Future<void> main() async {
 
         test('lower transition', () {
           final datetime = TZDateTime(berlin, 2023, 10, 29, 2);
-          expect(datetime.toString(), '2023-10-29 02:00:00.000+0100');
+          expect(datetime.toString(), '2023-10-29 02:00:00.000+0200');
+        });
+
+        test('ambiguous time resolves to earlier occurrence', () {
+          final berlinHalf = TZDateTime(berlin, 2023, 10, 29, 2, 30);
+          expect(berlinHalf.toString(), '2023-10-29 02:30:00.000+0200');
+
+          final london = getLocation('Europe/London');
+          final londonHalf = TZDateTime(london, 2023, 10, 29, 1, 30);
+          expect(londonHalf.toString(), '2023-10-29 01:30:00.000+0100');
+
+          final lordHowe = getLocation('Australia/Lord_Howe');
+          final lordHoweTime = TZDateTime(lordHowe, 2023, 4, 2, 1, 45);
+          expect(lordHoweTime.toString(), '2023-04-02 01:45:00.000+1100');
         });
 
         test('upper transition', () {

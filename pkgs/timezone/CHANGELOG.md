@@ -1,5 +1,6 @@
 ## 0.11.3-wip
 
+- **Breaking change**: Resolve ambiguous fall-back wall-clock times in `TZDateTime` consistently to the earlier offset for non-negative UTC offsets.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.
