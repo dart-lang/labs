@@ -13,6 +13,8 @@
 - Compare `Location` with `==` in `TZDateTime.isUtc` and `TZDateTime.isLocal` so
   `getLocation('Etc/UTC')` and cross-isolate `Location` instances behave
   consistently.
+- Format years outside `-9999..9999` as signed six-digit years in
+  `TZDateTime.toIso8601String()`.
 
 ## 0.11.2
 
