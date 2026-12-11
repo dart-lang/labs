@@ -139,7 +139,7 @@ int? _firstZoneIndex(List<TimeZone> zones, List<int> transitionZone) {
       if (!zones[zi].isDst) return zi;
     }
   }
-  for (final zi in transitionZone) {
+  for (var zi = 0; zi < zones.length; zi++) {
     if (!zones[zi].isDst) return zi;
   }
   return 0;

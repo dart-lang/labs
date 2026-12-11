@@ -363,5 +363,16 @@ Future<void> main() async {
         throwsA(const TypeMatcher<LocationNotFoundException>()),
       );
     });
+
+    test('bundled data starts with the initial zone', () {
+      // Both locations return to their initial zone later on.
+      final year1900 = DateTime.utc(1900).millisecondsSinceEpoch;
+      final lagos = getLocation('Africa/Lagos').timeZone(year1900);
+      expect(lagos.abbreviation, 'LMT');
+      expect(lagos.offset, const Duration(minutes: 13, seconds: 35));
+      final davis = getLocation('Antarctica/Davis').timeZone(year1900);
+      expect(davis.abbreviation, '-00');
+      expect(davis.offset, Duration.zero);
+    });
   });
 }

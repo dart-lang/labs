@@ -1,6 +1,9 @@
 ## 0.11.3-wip
 
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
+- Fix the zone used before the first transition when the first zone is used
+  again later, and regenerate the bundled databases with it. This corrects
+  `Africa/Lagos` and its links, `Antarctica/Davis` and `Antarctica/Vostok`.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.

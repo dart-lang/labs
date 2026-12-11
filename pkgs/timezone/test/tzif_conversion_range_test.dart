@@ -52,10 +52,12 @@ void main() {
   );
 
   test('a discarded late transition keeps the original initial zone', () {
-    // Zone 0 is used only by the late transition, so dropping it would
-    // change the zone that Location picks before the first transition.
+    // Zone 0 (DST) is used only by the late transition, so dropping it without
+    // preserving the initial zone would trigger case 1 and pick zone 0 instead
+    // of the first non-DST zone (zone 1).
+    const dstA = tzfile.TimeZone(3600, isDst: true, abbreviationIndex: 0);
     final converted = tzfileLocationToNativeLocation(
-      source([0, 1 << 62], [1, 0]),
+      source([0, 1 << 62], [1, 0], [dstA, standardB]),
     );
     expect(converted.transitionAt, [minTime, 0]);
     expect(converted.transitionZone, [1, 1]);
@@ -79,5 +81,15 @@ void main() {
     );
     expect(converted.transitionAt, isEmpty);
     expect(converted.timeZone(0), TimeZone.UTC);
+  });
+
+  test('dropped late transition falls back to unreferenced non-DST zone', () {
+    const dstA = tzfile.TimeZone(3600, isDst: true, abbreviationIndex: 0);
+    final converted = tzfileLocationToNativeLocation(
+      source([maxTime ~/ 1000 + 1], [0], [dstA, standardB]),
+    );
+    expect(converted.transitionAt, [minTime]);
+    expect(converted.transitionZone, [1]);
+    expect(converted.timeZone(0).abbreviation, 'B');
   });
 }
