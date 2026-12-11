@@ -105,4 +105,38 @@ void main() {
     expect(bytes, isNotEmpty);
     expect(clients, isEmpty);
   });
+
+  test('resolves path relative to an HTTP script in a subdirectory', () async {
+    final script = Uri(
+      scheme: 'http',
+      host: 'localhost',
+      port: server.port,
+      path: '/app/main.dart',
+    );
+    final bytes = await loadTimeZoneBytes(
+      p.join('data', 'latest.tzf'),
+      script,
+      createClient: createClient,
+    );
+    expect(bytes, [1, 2, 3]);
+    expect(requestedPaths, ['/app/data/latest.tzf']);
+    expectClientsClosed();
+  });
+
+  for (final badPath in [
+    '',
+    '/data/latest.tzf',
+    '../timezone/data/latest.tzf',
+  ]) {
+    test('rejects invalid package path "$badPath"', () async {
+      await expectLater(
+        loadTimeZoneBytes(
+          badPath,
+          Uri.file('main.dart'),
+          createClient: createClient,
+        ),
+        throwsArgumentError,
+      );
+    });
+  }
 }
