@@ -8,6 +8,8 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- Preserve exact millisecond precision on `dart2js` for far-future and far-past
+  years in `TZDateTime`.
 
 ## 0.11.2
 

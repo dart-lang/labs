@@ -48,6 +48,13 @@ class TZDateTime implements DateTime {
       }
     }
 
+    // Avoid converting milliseconds to microseconds when microsecond == 0.
+    // On dart2js, milliseconds * 1000 loses 53-bit precision beyond ~year 4253
+    // and can round down by 1 ms.
+    if (local.microsecond == 0) {
+      return DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: true);
+    }
+
     // Ensure original microseconds are preserved regardless of TZ shift.
     final microsecondsSinceEpoch = Duration(
       milliseconds: milliseconds,
