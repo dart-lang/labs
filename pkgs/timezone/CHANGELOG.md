@@ -1,4 +1,4 @@
-## 0.11.3-wip
+## 1.0.0-wip
 
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
 - Update timezone database to 2026f.
@@ -13,6 +13,10 @@
 - Compare `Location` with `==` in `TZDateTime.isUtc` and `TZDateTime.isLocal` so
   `getLocation('Etc/UTC')` and cross-isolate `Location` instances behave
   consistently.
+- **Breaking change**: `TZDateTime.parse` now reads strings without a UTC offset
+  as wall-clock time in the given `location` instead of the host machine's local
+  time zone. Callers who relied on the previous behavior can use
+  `TZDateTime.from(DateTime.parse(s), location)`.
 
 ## 0.11.2
 
