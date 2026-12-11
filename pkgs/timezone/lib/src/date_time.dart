@@ -22,14 +22,14 @@ class TZDateTime implements DateTime {
     // Get the offset at local (first estimate).
     final localInstant = local.millisecondsSinceEpoch;
     final localTimezone = location.lookupTimeZone(localInstant);
-    final localOffset = localTimezone.timeZone.offset.inMilliseconds;
+    final localOffset = localTimezone.timeZone.offset;
 
     // Adjust localInstant using the estimate and recalculate the offset.
-    final adjustedInstant = localInstant - localOffset;
+    final adjustedInstant = localInstant - localOffset.inMilliseconds;
     final adjustedTimezone = location.lookupTimeZone(adjustedInstant);
-    final adjustedOffset = adjustedTimezone.timeZone.offset.inMilliseconds;
+    final adjustedOffset = adjustedTimezone.timeZone.offset;
 
-    var milliseconds = localInstant - adjustedOffset;
+    var offset = adjustedOffset;
 
     // If the offsets differ, we must be near a DST boundary
     if (localOffset != adjustedOffset) {
@@ -37,26 +37,17 @@ class TZDateTime implements DateTime {
       // this happens naturally for positive offsets, but not for negative.
       // If we just use adjustedOffset then the time is pushed back before the
       // transition, whereas it should be on or after the transition
-      if (localOffset - adjustedOffset < 0 &&
+      if (localOffset < adjustedOffset &&
           adjustedOffset !=
               location
-                  .lookupTimeZone(localInstant - adjustedOffset)
+                  .lookupTimeZone(localInstant - adjustedOffset.inMilliseconds)
                   .timeZone
-                  .offset
-                  .inMilliseconds) {
-        milliseconds = adjustedInstant;
+                  .offset) {
+        offset = localOffset;
       }
     }
 
-    // Ensure original microseconds are preserved regardless of TZ shift.
-    final microsecondsSinceEpoch = Duration(
-      milliseconds: milliseconds,
-      microseconds: local.microsecond,
-    ).inMicroseconds;
-    return DateTime.fromMicrosecondsSinceEpoch(
-      microsecondsSinceEpoch,
-      isUtc: true,
-    );
+    return local.subtract(offset);
   }
 
   /// Native [DateTime] used as a Calendar object.
