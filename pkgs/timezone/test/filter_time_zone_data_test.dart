@@ -130,4 +130,34 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('does not emit negative zone index for empty zones', () {
+    final source = LocationDatabase()
+      ..add(Location('Test/empty-zones', [october], [0], []));
+    final filtered = filterTimeZoneData(source, dateFrom: march, dateTo: march);
+    final location = filtered.db.get('Test/empty-zones');
+    expect(location.transitionAt, isEmpty);
+    expect(location.transitionZone, isEmpty);
+    expect(location.timeZone(march), TimeZone.UTC);
+  });
+
+  test('keeps transitions sorted when dateFrom is below minTime', () {
+    final source = LocationDatabase()
+      ..add(
+        Location('Test/early', [minTime - 1000, march], [0, 1], [
+          winter,
+          summer,
+        ]),
+      );
+    final filtered = filterTimeZoneData(
+      source,
+      dateFrom: minTime - 2000,
+      dateTo: october,
+    );
+    final location = filtered.db.get('Test/early');
+    expect(location.transitionAt, [minTime, march]);
+    expect(location.transitionZone, [0, 1]);
+    expect(location.timeZone(minTime), winter);
+    expect(location.timeZone(march), summer);
+  });
 }
