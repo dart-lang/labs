@@ -13,6 +13,9 @@
 - Compare `Location` with `==` in `TZDateTime.isUtc` and `TZDateTime.isLocal` so
   `getLocation('Etc/UTC')` and cross-isolate `Location` instances behave
   consistently.
+- Initialize `local` to `UTC` by default so accessing `local`, `TZDateTime.local`,
+  `isLocal`, or `toLocal()` before `initializeDatabase` does not throw
+  `LateInitializationError`.
 
 ## 0.11.2
 
