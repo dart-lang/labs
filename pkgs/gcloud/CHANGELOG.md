@@ -1,3 +1,10 @@
+## 0.9.1-wip
+
+- Add an optional `pageSize` parameter to `Bucket.list`, to list a bucket with
+  fewer requests (Cloud Storage returns up to 1000 entries per request). The
+  default of 50 is unchanged. Classes implementing `Bucket` need to add the
+  parameter.
+
 ## 0.9.0
 
 - Support `orderingKey` on pub/sub's `Message` type.

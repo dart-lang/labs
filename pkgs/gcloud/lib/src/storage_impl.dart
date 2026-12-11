@@ -261,12 +261,13 @@ class _BucketImpl implements Bucket {
   }
 
   @override
-  Stream<BucketEntry> list({String? prefix, String? delimiter}) {
+  Stream<BucketEntry> list({String? prefix, String? delimiter, int? pageSize}) {
     delimiter ??= _directoryDelimiter;
-    Future<_ObjectPageImpl> firstPage(int pageSize) async {
+    Future<_ObjectPageImpl> firstPage(int defaultPageSize) async {
+      final size = pageSize ?? defaultPageSize;
       final response =
-          await _listObjects(bucketName, prefix, delimiter, 50, null);
-      return _ObjectPageImpl(this, prefix, delimiter, pageSize, response);
+          await _listObjects(bucketName, prefix, delimiter, size, null);
+      return _ObjectPageImpl(this, prefix, delimiter, size, response);
     }
 
     return StreamFromPages<BucketEntry>(firstPage).stream;

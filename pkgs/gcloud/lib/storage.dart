@@ -792,7 +792,12 @@ abstract class Bucket {
   ///
   /// Returns a [Stream] of [BucketEntry]. Each element of the stream
   /// represents either an object or a directory component.
-  Stream<BucketEntry> list({String? prefix, String? delimiter});
+  ///
+  /// The entries are fetched with one request per [pageSize] entries, 50 if
+  /// [pageSize] is omitted. Cloud Storage returns at most 1000 entries per
+  /// request, so a larger [pageSize] reduces the number of requests needed to
+  /// list many objects.
+  Stream<BucketEntry> list({String? prefix, String? delimiter, int? pageSize});
 
   /// Start paging through objects in the bucket.
   ///

@@ -1056,6 +1056,59 @@ void main() {
         });
       });
 
+      // Serves `count` objects, as many per request as it asks for, and
+      // returns the `maxResults` query parameter of each request.
+      List<String?> serveObjects(MockClient mock, int count) {
+        final maxResults = <String?>[];
+        mock.register('GET', 'b/$bucketName/o', (request) {
+          final query = request.url.queryParameters;
+          maxResults.add(query['maxResults']);
+          final start = int.parse(query['pageToken'] ?? '0');
+          final end = start + int.parse(query['maxResults']!);
+          return mock.respond(storage.Objects()
+            ..items = [
+              for (var i = start; i < end && i < count; i++)
+                storage.Object()..name = 'object-$i'
+            ]
+            ..nextPageToken = end < count ? '$end' : null);
+        });
+        return maxResults;
+      }
+
+      test('list-default-page-size', () async {
+        await withMockClientAsync((mock, api) async {
+          final maxResults = serveObjects(mock, 1000);
+
+          final entries = await api.bucket(bucketName).list().toList();
+          expect(entries.map((e) => e.name),
+              [for (var i = 0; i < 1000; i++) 'object-$i']);
+          expect(maxResults, List.filled(20, '50'));
+        });
+      });
+
+      test('list-page-size', () async {
+        await withMockClientAsync((mock, api) async {
+          final maxResults = serveObjects(mock, 1000);
+
+          final entries =
+              await api.bucket(bucketName).list(pageSize: 400).toList();
+          expect(entries.map((e) => e.name),
+              [for (var i = 0; i < 1000; i++) 'object-$i']);
+          expect(maxResults, ['400', '400', '400']);
+        });
+      });
+
+      test('list-page-size-single-request', () async {
+        await withMockClientAsync((mock, api) async {
+          final maxResults = serveObjects(mock, 1000);
+
+          final entries =
+              await api.bucket(bucketName).list(pageSize: 1000).toList();
+          expect(entries, hasLength(1000));
+          expect(maxResults, ['1000']);
+        });
+      });
+
       test('list', () {
         // TODO: Test list.
       });
