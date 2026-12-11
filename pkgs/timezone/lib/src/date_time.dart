@@ -113,7 +113,7 @@ class TZDateTime implements DateTime {
   @override
   bool get isUtc => _isUtc(location);
 
-  static bool _isUtc(Location l) => identical(l, UTC);
+  static bool _isUtc(Location l) => l == UTC;
 
   /// True if this [TZDateTime] is set to Local time.
   ///
@@ -122,7 +122,7 @@ class TZDateTime implements DateTime {
   /// assert(dDay.isLocal);
   /// ```
   ///
-  bool get isLocal => identical(location, local);
+  bool get isLocal => location == local;
 
   /// Constructs a [TZDateTime] instance specified at [location] time zone.
   ///
