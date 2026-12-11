@@ -173,6 +173,20 @@ void main() {
       expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
     },
   );
+
+  test(
+    'pre-first fallback finds a non-DST zone in zones even if unreferenced',
+    () {
+      // Zone 0 (DST) is used by the only transition, while zone 1 (standard)
+      // is not referenced by any transition. Case 3 of tzcode's algorithm
+      // selects the first non-DST zone in `zones`.
+      final location = Location('test/unreferenced-std', [1000], [0], [
+        summer,
+        winter,
+      ]);
+      expect(location.timeZone(0), equals(winter));
+    },
+  );
 }
 
 class _CustomLocation extends Location {
