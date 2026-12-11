@@ -1,4 +1,4 @@
-## 0.11.3-wip
+## 1.0.0
 
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
 - Update timezone database to 2026f.
