@@ -7,7 +7,18 @@ import 'package:timezone/timezone.dart';
 void main() {
   group('Without initializing timezone database', () {
     test('Can still construct TZDateTime.utc', () {
-      TZDateTime.utc(2019);
+      final t = TZDateTime.utc(2019);
+      expect(t.isUtc, isTrue);
+      expect(t.isLocal, isTrue);
+      expect(t.toLocal(), equals(t));
+    });
+
+    test('local defaults to UTC before initializing database', () {
+      expect(local, equals(UTC));
+      final t = TZDateTime.local(2019, 6, 15, 12);
+      expect(t.isUtc, isTrue);
+      expect(t.isLocal, isTrue);
+      expect(t.toString(), equals('2019-06-15 12:00:00.000Z'));
     });
 
     test('getLocation throws $LocationNotFoundException with message about the '
