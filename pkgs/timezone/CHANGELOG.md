@@ -8,6 +8,9 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- Initialize `local` to `UTC` by default so accessing `local`, `TZDateTime.local`,
+  `isLocal`, or `toLocal()` before `initializeDatabase` does not throw
+  `LateInitializationError`.
 
 ## 0.11.2
 
