@@ -269,6 +269,16 @@ void main() {
       },
     );
 
+    test('positive-offset DST fall-back resolves to the earlier time', () {
+      final berlin = getLocation('Europe/Berlin');
+      final localMs = DateTime.utc(2023, 10, 29, 2, 30).millisecondsSinceEpoch;
+      expect(
+        berlin.translateToUtc(localMs),
+        equals(DateTime.utc(2023, 10, 29, 0, 30).millisecondsSinceEpoch),
+      );
+      expect(berlin.timeZoneFromLocal(localMs).abbreviation, equals('CEST'));
+    });
+
     test('handles closely spaced transitions smaller than the offset', () {
       const z0 = TimeZone(
         Duration(hours: 10),

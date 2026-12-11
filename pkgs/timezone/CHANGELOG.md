@@ -1,9 +1,14 @@
-## 0.11.3-wip
+## 1.0.0-wip
 
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
 - Fix `Location.translateToUtc` and `Location.timeZoneFromLocal` for closely
   spaced transitions and for local times which a transition skips. These now
   resolve as in `TZDateTime`.
+- **Breaking change**: A time that occurs twice when clocks are set back now
+  always resolves to the earlier of the two in `TZDateTime`,
+  `Location.translateToUtc` and `Location.timeZoneFromLocal`. Before, this
+  depended on the sign of the UTC offset, so `Europe/Berlin` resolved to the
+  later one.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.

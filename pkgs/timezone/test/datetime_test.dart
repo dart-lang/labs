@@ -334,7 +334,67 @@ Future<void> main() async {
 
         test('lower transition', () {
           final datetime = TZDateTime(berlin, 2023, 10, 29, 2);
-          expect(datetime.toString(), '2023-10-29 02:00:00.000+0100');
+          expect(datetime.toString(), '2023-10-29 02:00:00.000+0200');
+        });
+
+        test('ambiguous time resolves to earlier occurrence', () {
+          final berlinHalf = TZDateTime(berlin, 2023, 10, 29, 2, 30);
+          expect(berlinHalf.toString(), '2023-10-29 02:30:00.000+0200');
+
+          final berlinEnd = TZDateTime(berlin, 2023, 10, 29, 2, 59, 59, 999);
+          expect(berlinEnd.toString(), '2023-10-29 02:59:59.999+0200');
+
+          final london = getLocation('Europe/London');
+          final londonHalf = TZDateTime(london, 2023, 10, 29, 1, 30);
+          expect(londonHalf.toString(), '2023-10-29 01:30:00.000+0100');
+
+          final lordHowe = getLocation('Australia/Lord_Howe');
+          final lordHoweTime = TZDateTime(lordHowe, 2023, 4, 2, 1, 45);
+          expect(lordHoweTime.toString(), '2023-04-02 01:45:00.000+1100');
+
+          // Positive-to-negative offset fall-back (e.g. +01:00 -> -01:00 at
+          // 2023-06-01 00:00 UTC: wall clock 23:00..00:59 repeats).
+          final transition = DateTime.utc(2023, 6, 1).millisecondsSinceEpoch;
+          final posToNeg = Location('Test/PosToNeg', [transition], [1], const [
+            TimeZone(Duration(hours: 1), isDst: false, abbreviation: '+01'),
+            TimeZone(Duration(hours: -1), isDst: false, abbreviation: '-01'),
+          ]);
+          final posToNegAmbig = TZDateTime(posToNeg, 2023, 6, 1, 0, 30);
+          expect(posToNegAmbig.toString(), '2023-06-01 00:30:00.000+0100');
+          expect(posToNegAmbig.timeZoneName, '+01');
+        });
+
+        test('time after a short interval is not moved into it', () {
+          // The +05 interval only covers 05:00 to 05:30 on the wall clock, so
+          // 02:40 occurs once, at +02.
+          final start = DateTime.utc(2023, 6, 1).millisecondsSinceEpoch;
+          final location = Location(
+            'Test/ShortInterval',
+            [start, start + 30 * 60 * 1000],
+            [1, 2],
+            const [
+              TimeZone(Duration.zero, isDst: false, abbreviation: '+00'),
+              TimeZone(Duration(hours: 5), isDst: false, abbreviation: '+05'),
+              TimeZone(Duration(hours: 2), isDst: false, abbreviation: '+02'),
+            ],
+          );
+          expect(
+            TZDateTime(location, 2023, 6, 1, 2, 40).toString(),
+            '2023-06-01 02:40:00.000+0200',
+          );
+        });
+
+        test('time close to minTime is not moved before minTime', () {
+          // 03:00 on the first day is one hour after minTime. Reading it at
+          // +05, the offset before the first transition, would be out of range.
+          final location = Location('Test/FromMinTime', [minTime], [1], const [
+            TimeZone(Duration(hours: 5), isDst: false, abbreviation: '+05'),
+            TimeZone(Duration(hours: 2), isDst: false, abbreviation: '+02'),
+          ]);
+          expect(
+            TZDateTime(location, -271821, 4, 20, 3).millisecondsSinceEpoch,
+            minTime + 60 * 60 * 1000,
+          );
         });
 
         test('upper transition', () {
