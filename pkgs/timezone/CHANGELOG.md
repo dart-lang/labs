@@ -8,6 +8,7 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- Update timezone database to 2026f.
 
 ## 0.11.2
 
