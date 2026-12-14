@@ -1,5 +1,6 @@
-@TestOn('vm')
-library;
+// Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart';
@@ -13,9 +14,14 @@ Future<void> main() async {
 
   group('Constructors', () {
     test('Default', () {
+      final t = TZDateTime(la, 2010, 1, 2, 3, 4, 5, 6);
+      expect(t.toString(), equals('2010-01-02 03:04:05.006-0800'));
+    });
+
+    test('Default with microseconds', () {
       final t = TZDateTime(la, 2010, 1, 2, 3, 4, 5, 6, 7);
       expect(t.toString(), equals('2010-01-02 03:04:05.006007-0800'));
-    });
+    }, testOn: '!js');
 
     test('Default, only year argument', () {
       final t = TZDateTime(la, 2010);
@@ -23,10 +29,16 @@ Future<void> main() async {
     });
 
     test('from DateTime', () {
+      final utcTime = DateTime.utc(2010, 1, 2, 3, 4, 5, 6);
+      final t = TZDateTime.from(utcTime, newYork);
+      expect(t.toString(), equals('2010-01-01 22:04:05.006-0500'));
+    });
+
+    test('from DateTime with microseconds', () {
       final utcTime = DateTime.utc(2010, 1, 2, 3, 4, 5, 6, 7);
       final t = TZDateTime.from(utcTime, newYork);
       expect(t.toString(), equals('2010-01-01 22:04:05.006007-0500'));
-    });
+    }, testOn: '!js');
 
     test('from local DateTime', () {
       final localTime = DateTime(2010, 1, 2, 3, 4, 5, 6);
@@ -39,10 +51,16 @@ Future<void> main() async {
     });
 
     test('from TZDateTime', () {
+      final laTime = TZDateTime(la, 2010, 1, 2, 3, 4, 5, 6);
+      final t = TZDateTime.from(laTime, newYork);
+      expect(t.toString(), equals('2010-01-02 06:04:05.006-0500'));
+    });
+
+    test('from TZDateTime with microseconds', () {
       final laTime = TZDateTime(la, 2010, 1, 2, 3, 4, 5, 6, 7);
       final t = TZDateTime.from(laTime, newYork);
       expect(t.toString(), equals('2010-01-02 06:04:05.006007-0500'));
-    });
+    }, testOn: '!js');
 
     test('fromMilliseconds', () {
       final t = TZDateTime.fromMillisecondsSinceEpoch(newYork, 1262430245006);
@@ -55,12 +73,17 @@ Future<void> main() async {
         1262430245006007,
       );
       expect(t.toString(), equals('2010-01-02 06:04:05.006007-0500'));
-    });
+    }, testOn: '!js');
 
     test('utc', () {
+      final t = TZDateTime.utc(2010, 1, 2, 3, 4, 5, 6);
+      expect(t.toString(), equals('2010-01-02 03:04:05.006Z'));
+    });
+
+    test('utc with microseconds', () {
       final t = TZDateTime.utc(2010, 1, 2, 3, 4, 5, 6, 7);
       expect(t.toString(), equals('2010-01-02 03:04:05.006007Z'));
-    });
+    }, testOn: '!js');
   });
 
   group('Offsets', () {
