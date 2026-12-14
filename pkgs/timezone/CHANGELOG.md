@@ -8,6 +8,10 @@
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.
+- **Breaking change**: `TZDateTime.parse` now reads strings without a UTC offset
+  as wall-clock time in the given `location` instead of the host machine's local
+  time zone. Callers who relied on the previous behavior can use
+  `TZDateTime.from(DateTime.parse(s), location)`.
 
 ## 0.11.2
 
