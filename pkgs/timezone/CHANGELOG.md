@@ -1,5 +1,6 @@
 ## 0.11.3-wip
 
+- Fix `filterTimeZoneData` for empty-zone locations and `dateFrom` values below `minMillisecondsSinceEpoch`.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.
