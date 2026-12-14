@@ -10,6 +10,17 @@ import 'dart:typed_data';
 /// Time Zone information file magic header "TZif"
 const int _ziMagic = 1415211366;
 
+const bool _isJs = identical(0, 0.0);
+
+int _getInt64(ByteData bdata, int offset) {
+  if (!_isJs) {
+    return bdata.getInt64(offset);
+  }
+  final high = bdata.getInt32(offset);
+  final low = bdata.getUint32(offset + 4);
+  return high * 0x100000000 + low;
+}
+
 /// tzfile header structure
 class _Header {
   /// Header size
@@ -297,7 +308,11 @@ class Location {
 
         offset = stdOrWctOffset;
         for (var i = 0; i < header.tzh_ttisstdcnt; i++) {
-          isStd.add(bdata.getUint8(offset));
+          final flag = bdata.getUint8(offset);
+          if (flag > 1) {
+            throw InvalidZoneInfoDataException('Invalid TZif std/wall flag');
+          }
+          isStd.add(flag);
           offset += 1;
         }
 
@@ -306,7 +321,11 @@ class Location {
 
         offset = utcOrGmtOffset;
         for (var i = 0; i < header.tzh_ttisgmtcnt; i++) {
-          isUtc.add(bdata.getUint8(offset));
+          final flag = bdata.getUint8(offset);
+          if (flag > 1) {
+            throw InvalidZoneInfoDataException('Invalid TZif UT/local flag');
+          }
+          isUtc.add(flag);
           offset += 1;
         }
 
@@ -375,7 +394,7 @@ class Location {
         offset = transitionAtOffset;
 
         for (var i = 0; i < header2.tzh_timecnt; i++) {
-          transitionAt.add(bdata.getInt64(offset));
+          transitionAt.add(_getInt64(bdata, offset));
           offset += 8;
         }
 
@@ -434,7 +453,7 @@ class Location {
 
         offset = leapOffset;
         for (var i = 0; i < header2.tzh_leapcnt; i++) {
-          leapAt.add(bdata.getInt64(offset));
+          leapAt.add(_getInt64(bdata, offset));
           leapDiff.add(bdata.getInt32(offset + 8));
           offset += 12;
         }
@@ -444,7 +463,11 @@ class Location {
 
         offset = stdOrWctOffset;
         for (var i = 0; i < header2.tzh_ttisstdcnt; i++) {
-          isStd.add(bdata.getUint8(offset));
+          final flag = bdata.getUint8(offset);
+          if (flag > 1) {
+            throw InvalidZoneInfoDataException('Invalid TZif std/wall flag');
+          }
+          isStd.add(flag);
           offset += 1;
         }
 
@@ -453,7 +476,11 @@ class Location {
 
         offset = utcOrGmtOffset;
         for (var i = 0; i < header2.tzh_ttisgmtcnt; i++) {
-          isUtc.add(bdata.getUint8(offset));
+          final flag = bdata.getUint8(offset);
+          if (flag > 1) {
+            throw InvalidZoneInfoDataException('Invalid TZif UT/local flag');
+          }
+          isUtc.add(flag);
           offset += 1;
         }
 

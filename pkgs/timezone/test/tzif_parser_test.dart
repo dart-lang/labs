@@ -2,13 +2,17 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-@TestOn('vm')
-library;
-
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:timezone/tzdata.dart' as tzdata;
+
+void _setInt64(ByteData data, int offset, int value) {
+  final high = (value / 0x100000000).floor();
+  final low = value - high * 0x100000000;
+  data.setInt32(offset, high);
+  data.setUint32(offset + 4, low);
+}
 
 Uint8List _header(int version, {int leapCount = 2}) {
   final bytes = Uint8List(44);
@@ -24,15 +28,15 @@ Uint8List _header(int version, {int leapCount = 2}) {
   return bytes;
 }
 
-Uint8List _body({required bool extended}) {
+Uint8List _body({required bool extended, int transitionAt = 0}) {
   final timeBytes = extended ? 8 : 4;
   final leapBytes = extended ? 12 : 8;
   final bytes = Uint8List(timeBytes + 1 + 6 + 4 + leapBytes * 2 + 2);
   final data = ByteData.sublistView(bytes);
   if (extended) {
-    data.setInt64(0, 0);
+    _setInt64(data, 0, transitionAt);
   } else {
-    data.setInt32(0, 0);
+    data.setInt32(0, transitionAt);
   }
   bytes[timeBytes] = 0; // transition zone index
   final typeOffset = timeBytes + 1;
@@ -43,7 +47,7 @@ Uint8List _body({required bool extended}) {
   final leapOffset = typeOffset + 10;
   for (var i = 0; i < 2; i++) {
     if (extended) {
-      data.setInt64(leapOffset + i * leapBytes, (i + 1) * 1000);
+      _setInt64(data, leapOffset + i * leapBytes, (i + 1) * 1000);
     } else {
       data.setInt32(leapOffset + i * leapBytes, (i + 1) * 1000);
     }
@@ -54,14 +58,14 @@ Uint8List _body({required bool extended}) {
   return bytes;
 }
 
-Uint8List _tzif(int version) {
+Uint8List _tzif(int version, {int transitionAt = 0}) {
   final builder = BytesBuilder()
     ..add(_header(version))
     ..add(_body(extended: false));
   if (version != 0) {
     builder
       ..add(_header(version))
-      ..add(_body(extended: true))
+      ..add(_body(extended: true, transitionAt: transitionAt))
       ..add([10, 85, 84, 67, 48, 10]); // POSIX tail, ignored by parser
   }
   return builder.takeBytes();
@@ -127,6 +131,18 @@ void main() {
         expect(() => _parse(bytes), _throwsInvalid());
       });
 
+      test('invalid std/wall flag is rejected', () {
+        final bytes = _tzif(version);
+        bytes[layout.stdFlag] = 2;
+        expect(() => _parse(bytes), _throwsInvalid());
+      });
+
+      test('invalid UT/local flag is rejected', () {
+        final bytes = _tzif(version);
+        bytes[layout.utcFlag] = 2;
+        expect(() => _parse(bytes), _throwsInvalid());
+      });
+
       for (final (field, offset, value) in [
         ('tzh_typecnt == 0', 16, 0),
         ('negative tzh_timecnt', 12, -1),
@@ -161,6 +177,13 @@ void main() {
     expect(zone.isStd, isEmpty);
     expect(zone.isUtc, isEmpty);
   });
+
+  test('parses negative and 64-bit transition timestamps in TZif v2', () {
+    for (final ts in [-1000, -4294967296, 1700000000, 5000000000]) {
+      final zone = _parse(_tzif(50, transitionAt: ts));
+      expect(zone.transitionAt, [ts]);
+    }
+  });
 }
 
 tzdata.Location _parse(List<int> bytes) =>
@@ -188,4 +211,6 @@ class _Layout {
   int get counts => dataStart - 24;
   int get zoneIndex => dataStart + timeSize;
   int get type => zoneIndex + 1;
+  int get stdFlag => type + 6 + 4 + (timeSize + 4) * 2;
+  int get utcFlag => stdFlag + 1;
 }

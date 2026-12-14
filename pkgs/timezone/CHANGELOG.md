@@ -1,5 +1,6 @@
 ## 0.11.3-wip
 
+- Support parsing TZif v2/v3/v4 files on `dart2js` without `ByteData.getInt64` and validate `isStd`/`isUtc` flags.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.
