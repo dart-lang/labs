@@ -46,6 +46,19 @@ class TZDateTime implements DateTime {
                   .inMilliseconds) {
         milliseconds = adjustedInstant;
       }
+    } else if (localOffset >= 0) {
+      final prevStart = adjustedTimezone.start;
+      if (prevStart > minTime) {
+        final prevOffset = location
+            .lookupTimeZone(prevStart - 1)
+            .timeZone
+            .offset
+            .inMilliseconds;
+        final diff = prevOffset - localOffset;
+        if (adjustedInstant - prevStart < diff) {
+          milliseconds = localInstant - prevOffset;
+        }
+      }
     }
 
     // Ensure original microseconds are preserved regardless of TZ shift.
