@@ -1,4 +1,4 @@
-## 0.11.3-wip
+## 1.0.0
 
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
