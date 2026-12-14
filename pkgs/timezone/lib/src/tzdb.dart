@@ -89,6 +89,13 @@ void _checkRange(int offset, int length, int total, String name) {
 Uint8List _serializeLocation(Location location) {
   var offset = 0;
 
+  if (location.transitionAt.length != location.transitionZone.length) {
+    throw FormatException(
+      'Mismatched transitionAt (${location.transitionAt.length}) and '
+      'transitionZone (${location.transitionZone.length}) lengths',
+    );
+  }
+
   final abbreviations = <String>[];
   final abbreviationsIndex = HashMap<String, int>();
   final zoneAbbreviationOffsets = <int>[];
@@ -96,8 +103,23 @@ Uint8List _serializeLocation(Location location) {
   // The number of bytes of all abbreviations.
   var abbreviationsLength = 0;
   for (final z in location.zones) {
+    final offsetSeconds = z.offset.inSeconds;
+    if (offsetSeconds < -0x80000000 || offsetSeconds > 0x7fffffff) {
+      throw FormatException('Zone offset out of int32 range: $offsetSeconds');
+    }
     final ai = abbreviationsIndex.putIfAbsent(z.abbreviation, () {
+      for (var i = 0; i < z.abbreviation.length; i++) {
+        final c = z.abbreviation.codeUnitAt(i);
+        if (c == 0 || c > 0x7f) {
+          throw FormatException('Invalid abbreviation', z.abbreviation, i);
+        }
+      }
       final ret = abbreviations.length;
+      if (ret > 0xff) {
+        throw const FormatException(
+          'Too many distinct abbreviations (maximum 256)',
+        );
+      }
       abbreviationsLength += z.abbreviation.length + 1; // abbreviation + '\0'
       abbreviations.add(z.abbreviation);
       return ret;
@@ -162,13 +184,24 @@ Uint8List _serializeLocation(Location location) {
 
   // write transitions
   offset = transitionsOffset;
+  double? previousTransition;
   for (final tAt in location.transitionAt) {
     final t = (tAt / 1000).floorToDouble();
-    buffer.setFloat64(offset, t.toDouble()); // convert to sec
+    if (!t.isFinite || t < -8640000000000 || t > 8640000000000) {
+      throw FormatException('Transition timestamp out of range: $tAt');
+    }
+    if (previousTransition != null && t < previousTransition) {
+      throw FormatException('Out-of-order transition timestamp: $tAt');
+    }
+    previousTransition = t;
+    buffer.setFloat64(offset, t); // convert to sec
     offset += 8;
   }
 
   for (final tZone in location.transitionZone) {
+    if (tZone < 0 || tZone >= zonesLength || tZone > 0xff) {
+      throw FormatException('Invalid transition zone index: $tZone');
+    }
     buffer.setUint8(offset, tZone);
     offset += 1;
   }
