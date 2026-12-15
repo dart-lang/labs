@@ -4,6 +4,7 @@
 
 import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart';
+import 'package:timezone/src/env.dart' show resetToPlatformDatabase;
 import 'package:timezone/timezone.dart';
 
 void main() {
@@ -21,7 +22,16 @@ void main() {
   });
 
   group('#getLocation', () {
-    test('throws when database not initialized', () {
+    test('resolves from default platform database without explicit init', () {
+      resetToPlatformDatabase();
+      expect(timeZoneDatabase.isInitialized, isTrue);
+      expect(identical(local, UTC), isTrue);
+      expect(getLocation('America/New_York').name, 'America/New_York');
+    }, testOn: 'vm && linux');
+
+    test('throws when database is cleared', () {
+      addTearDown(resetToPlatformDatabase);
+      timeZoneDatabase.clear();
       expect(
         () => getLocation('America/New_York'),
         throwsA(
@@ -32,7 +42,21 @@ void main() {
           ),
         ),
       );
-    });
+    }, testOn: 'vm && linux');
+
+    test('throws when database not initialized', () {
+      resetToPlatformDatabase();
+      expect(
+        () => getLocation('America/New_York'),
+        throwsA(
+          const TypeMatcher<LocationNotFoundException>().having(
+            (e) => e.msg,
+            'msg',
+            contains('database'),
+          ),
+        ),
+      );
+    }, testOn: '!(vm && linux)');
 
     group('when database initialized', () {
       setUpAll(initializeTimeZones);
