@@ -4,5 +4,8 @@
 
 import '../location_database.dart';
 import 'darwin_cftimezone.dart';
+import 'windows_icu.dart';
 
 LocationLoader? createDarwinLoader() => DarwinCFTimeZoneLoader.open();
+
+LocationLoader? createWindowsLoader() => WindowsIcuLoader.open();

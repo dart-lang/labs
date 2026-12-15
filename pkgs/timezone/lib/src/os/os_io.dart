@@ -16,6 +16,9 @@ LocationLoader? createPlatformLocationLoader() {
   if (Platform.isMacOS || Platform.isIOS) {
     return createDarwinLoader();
   }
+  if (Platform.isWindows) {
+    return createWindowsLoader();
+  }
   if (Platform.isLinux || Platform.isFuchsia) {
     return PosixZoneinfoLoader.discover();
   }

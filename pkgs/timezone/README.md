@@ -20,8 +20,8 @@ highly platform dependent and is not a goal of this package.
 
 By default, `package:timezone/timezone.dart` loads locations lazily from the
 host platform without bundling a copy of the IANA database - `/usr/share/zoneinfo`
-on Linux and Fuchsia, system `tzdata` on Android, and CoreFoundation
-`CFTimeZone` on macOS and iOS:
+on Linux and Fuchsia, system `tzdata` on Android, CoreFoundation `CFTimeZone` on
+macOS and iOS, and system `icu.dll` on Windows:
 
 ```dart
 import 'package:timezone/timezone.dart' as tz;
