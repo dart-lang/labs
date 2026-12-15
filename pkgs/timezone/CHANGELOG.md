@@ -1,11 +1,10 @@
 ## 0.11.3-wip
 
 - **Breaking change**: `package:timezone/timezone.dart` now loads time zone
-  data lazily from the host operating system on Linux, Fuchsia, Android, macOS,
-  iOS, and Windows by default without requiring an `initializeTimeZones()` call,
-  and defaults `local` to `UTC`. Importing `package:timezone/data/latest.dart`
-  or calling `initializeDatabase` remains supported to override with a bundled
-  database.
+  data lazily from the host operating system or browser `Intl.DateTimeFormat`
+  by default without requiring an `initializeTimeZones()` call, and defaults
+  `local` to `UTC`. Importing `package:timezone/data/latest.dart` or calling
+  `initializeDatabase` remains supported to override with a bundled database.
 - Parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.

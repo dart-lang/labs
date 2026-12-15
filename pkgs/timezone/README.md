@@ -21,7 +21,7 @@ highly platform dependent and is not a goal of this package.
 By default, `package:timezone/timezone.dart` loads locations lazily from the
 host platform without bundling a copy of the IANA database - `/usr/share/zoneinfo`
 on Linux and Fuchsia, system `tzdata` on Android, CoreFoundation `CFTimeZone` on
-macOS and iOS, and system `icu.dll` on Windows:
+macOS and iOS, system `icu.dll` on Windows, and `Intl.DateTimeFormat` on the web:
 
 ```dart
 import 'package:timezone/timezone.dart' as tz;
@@ -32,9 +32,10 @@ void main() {
 }
 ```
 
-On other platforms, or if you need a pinned or custom copy of the IANA database,
-load one of the bundled [time zone databases](#databases) embedded into a Dart
-library, loaded in a browser, or loaded in a standalone environment.
+If you need a pinned or custom copy of the IANA database, you can override the
+default database with one of the bundled [time zone databases](#databases)
+embedded into a Dart library, loaded in a browser, or loaded in a standalone
+environment.
 
 ### Database variants
 
