@@ -1,5 +1,7 @@
 ## 0.11.3-wip
 
+- Default `local` to `UTC` and add internal lazy loader support to
+  `LocationDatabase`.
 - Parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
