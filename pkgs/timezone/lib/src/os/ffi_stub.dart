@@ -5,3 +5,5 @@
 import '../location_database.dart';
 
 LocationLoader? createDarwinLoader() => null;
+
+LocationLoader? createWindowsLoader() => null;
