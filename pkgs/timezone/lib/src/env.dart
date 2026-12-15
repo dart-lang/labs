@@ -4,7 +4,9 @@
 
 import 'location.dart';
 import 'location_database.dart';
-import 'os/os_stub.dart' if (dart.library.io) 'os/os_io.dart';
+import 'os/os_stub.dart'
+    if (dart.library.io) 'os/os_io.dart'
+    if (dart.library.js_interop) 'os/os_web.dart';
 import 'tzdb.dart';
 
 /// File name of the Time Zone default database.
