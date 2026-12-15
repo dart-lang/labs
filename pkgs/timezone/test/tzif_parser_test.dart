@@ -78,6 +78,7 @@ void main() {
       expect(zone.leapDiff, [1, 2]);
       expect(zone.isStd, [1]);
       expect(zone.isUtc, [1]);
+      expect(zone.footer, version == 0 ? isNull : 'UTC0');
     });
   }
 
