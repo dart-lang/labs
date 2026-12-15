@@ -6,11 +6,15 @@ import 'dart:io';
 
 import '../location_database.dart';
 import 'android_tzdata.dart';
+import 'ffi_stub.dart' if (dart.library.ffi) 'ffi_loaders.dart';
 import 'posix_zoneinfo.dart';
 
 LocationLoader? createPlatformLocationLoader() {
   if (Platform.isAndroid) {
     return AndroidTzdataLoader.discover();
+  }
+  if (Platform.isMacOS || Platform.isIOS) {
+    return createDarwinLoader();
   }
   if (Platform.isLinux || Platform.isFuchsia) {
     return PosixZoneinfoLoader.discover();

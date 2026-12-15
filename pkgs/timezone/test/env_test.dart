@@ -25,7 +25,7 @@ void main() {
       expect(timeZoneDatabase.isInitialized, isTrue);
       expect(identical(local, UTC), isTrue);
       expect(getLocation('America/New_York').name, 'America/New_York');
-    }, testOn: 'vm && linux');
+    }, testOn: 'vm && (linux || mac-os)');
 
     test('throws when database is cleared', () {
       timeZoneDatabase.clear();
@@ -39,7 +39,7 @@ void main() {
           ),
         ),
       );
-    }, testOn: 'vm && linux');
+    }, testOn: 'vm && (linux || mac-os)');
 
     test('throws when database not initialized', () {
       expect(
@@ -52,7 +52,7 @@ void main() {
           ),
         ),
       );
-    }, testOn: '!(vm && linux)');
+    }, testOn: '!(vm && (linux || mac-os))');
 
     group('when database initialized', () {
       setUpAll(initializeTimeZones);
