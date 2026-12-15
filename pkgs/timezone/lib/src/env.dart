@@ -4,6 +4,7 @@
 
 import 'location.dart';
 import 'location_database.dart';
+import 'os/os_stub.dart';
 import 'tzdb.dart';
 
 /// File name of the Time Zone default database.
@@ -11,8 +12,14 @@ const String tzDataDefaultFilename = 'latest.tzf';
 
 final _utc = Location('Etc/UTC', [minTime], [0], [TimeZone.UTC]);
 
-final _database = LocationDatabase();
-late Location _local;
+final _database = _createDefaultDatabase();
+Location _local = _utc;
+
+LocationDatabase _createDefaultDatabase() {
+  final db = LocationDatabase();
+  setLocationLoaderFactory(db, createPlatformLocationLoader);
+  return db;
+}
 
 /// Global TimeZone database
 LocationDatabase get timeZoneDatabase => _database;
@@ -56,5 +63,13 @@ void initializeDatabase(List<int> rawData) {
     _database.add(location);
   }
 
+  setLocalLocation(_utc);
+}
+
+/// Package-internal helper for tests to restore the default host-platform
+/// database loader.
+void resetToPlatformDatabase() {
+  _database.clear();
+  setLocationLoaderFactory(_database, createPlatformLocationLoader);
   setLocalLocation(_utc);
 }
