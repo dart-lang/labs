@@ -9,6 +9,8 @@
 /// and ported to Dart.
 library;
 
+import 'posix_tz.dart';
+
 /// Maximum value for time instants.
 const int maxTime = 8640000000000000;
 
@@ -48,19 +50,45 @@ class Location {
   int _cacheStart = 0;
   int _cacheEnd = 0;
   late TimeZone _cacheZone;
+  final PosixTzRule? _footerRule;
 
-  Location(this.name, this.transitionAt, this.transitionZone, this.zones) {
+  Location(this.name, this.transitionAt, this.transitionZone, this.zones)
+    : _footerRule = null {
+    _initCache();
+  }
+
+  Location._withFooter(
+    this.name,
+    this.transitionAt,
+    this.transitionZone,
+    this.zones,
+    this._footerRule,
+  ) {
+    _initCache();
+  }
+
+  void _initCache() {
     // Each loaded location can have hundreds of transitions. Find today's
     // interval by binary search instead of scanning the entire list.
     if (zones.isNotEmpty &&
         transitionAt.isNotEmpty &&
         _cacheNow >= transitionAt.first) {
       final index = _transitionIndex(_cacheNow);
-      _cacheStart = transitionAt[index];
-      _cacheEnd = index + 1 < transitionAt.length
-          ? transitionAt[index + 1]
-          : maxTime;
-      _cacheZone = zones[transitionZone[index]];
+      if (index + 1 < transitionAt.length || _footerRule == null) {
+        _cacheStart = transitionAt[index];
+        _cacheEnd = index + 1 < transitionAt.length
+            ? transitionAt[index + 1]
+            : maxTime;
+        _cacheZone = zones[transitionZone[index]];
+      } else {
+        final instant = _footerRule.lookup(
+          _cacheNow,
+          afterMs: transitionAt.last,
+        );
+        _cacheStart = instant.start;
+        _cacheEnd = instant.end;
+        _cacheZone = instant.timeZone;
+      }
     }
   }
 
@@ -128,19 +156,36 @@ class Location {
       return TzInstant(_cacheZone, _cacheStart, _cacheEnd);
     }
 
-    if (transitionAt.isEmpty || millisecondsSinceEpoch < transitionAt.first) {
-      return TzInstant(
-        _firstZone(),
-        minTime,
-        transitionAt.isEmpty ? maxTime : transitionAt.first,
-      );
+    if (transitionAt.isEmpty) {
+      if (_footerRule case final footerRule? when footerRule.hasDst) {
+        return footerRule.lookup(millisecondsSinceEpoch);
+      }
+      return TzInstant(_firstZone(), minTime, maxTime);
+    }
+
+    if (millisecondsSinceEpoch < transitionAt.first) {
+      return TzInstant(_firstZone(), minTime, transitionAt.first);
     }
 
     final index = _transitionIndex(millisecondsSinceEpoch);
-    final end = index + 1 < transitionAt.length
-        ? transitionAt[index + 1]
-        : maxTime;
-    return TzInstant(zones[transitionZone[index]], transitionAt[index], end);
+    if (index + 1 == transitionAt.length) {
+      if (_footerRule case final footerRule?) {
+        return footerRule.lookup(
+          millisecondsSinceEpoch,
+          afterMs: transitionAt.last,
+        );
+      }
+      return TzInstant(
+        zones[transitionZone[index]],
+        transitionAt[index],
+        maxTime,
+      );
+    }
+    return TzInstant(
+      zones[transitionZone[index]],
+      transitionAt[index],
+      transitionAt[index + 1],
+    );
   }
 
   /// timeZone method returns [TimeZone] in use at an instant in time expressed
@@ -300,3 +345,14 @@ class TzInstant {
 
   const TzInstant(this.timeZone, this.start, this.end);
 }
+
+/// Package-internal factory for creating a [Location] with an optional
+/// [PosixTzRule] for timestamps at or after the last explicit transition.
+Location createLocationWithFooter(
+  String name,
+  List<int> transitionAt,
+  List<int> transitionZone,
+  List<TimeZone> zones,
+  PosixTzRule? footerRule,
+) =>
+    Location._withFooter(name, transitionAt, transitionZone, zones, footerRule);
