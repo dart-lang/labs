@@ -1,5 +1,6 @@
 ## 0.11.3-wip
 
+- Parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
 - Preserve the active time zone offset at the start of filtered data.

@@ -10,5 +10,5 @@ library;
 export 'src/date_time.dart';
 export 'src/env.dart';
 export 'src/exceptions.dart';
-export 'src/location.dart';
+export 'src/location.dart' show Location, TimeZone, TzInstant, maxTime, minTime;
 export 'src/location_database.dart';

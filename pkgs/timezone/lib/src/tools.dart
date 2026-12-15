@@ -6,6 +6,8 @@ import 'dart:collection';
 
 import '../timezone.dart';
 import '../tzdata.dart' as tzfile;
+import 'location.dart' show createLocationWithFooter;
+import 'posix_tz.dart';
 
 const int _maxMillisecondsSinceEpoch = 8640000000000000;
 const int _maxSecondsSinceEpoch = 8640000000000;
@@ -123,6 +125,18 @@ Location tzfileLocationToNativeLocation(tzfile.Location loc) {
   if (initialZone != null) {
     transitionAt.insert(0, -_maxMillisecondsSinceEpoch);
     transitionZone.insert(0, initialZone);
+  }
+  final footerRule = loc.footer != null
+      ? PosixTzRule.tryParse(loc.footer!)
+      : null;
+  if (footerRule != null) {
+    return createLocationWithFooter(
+      loc.name,
+      transitionAt,
+      transitionZone,
+      zones,
+      footerRule,
+    );
   }
   return Location(loc.name, transitionAt, transitionZone, zones);
 }
