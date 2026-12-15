@@ -14,7 +14,7 @@ void main() {
 
     test('getLocation resolves from the host platform by default', () {
       expect(getLocation('America/New_York').name, 'America/New_York');
-    }, testOn: 'vm && linux');
+    }, testOn: 'vm && (linux || mac-os)');
 
     test('getLocation throws $LocationNotFoundException after clearing the '
         'database', () {
@@ -30,7 +30,7 @@ void main() {
           ),
         ),
       );
-    }, testOn: 'vm && linux');
+    }, testOn: 'vm && (linux || mac-os)');
 
     test('getLocation throws $LocationNotFoundException with message about the '
         'database not being initialized', () {
@@ -44,6 +44,6 @@ void main() {
           ),
         ),
       );
-    }, testOn: '!(vm && linux)');
+    }, testOn: '!(vm && (linux || mac-os))');
   });
 }

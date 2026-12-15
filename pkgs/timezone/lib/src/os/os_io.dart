@@ -15,7 +15,8 @@ LocationLoader? createPlatformLocationLoader() {
   if (Platform.isFuchsia) {
     return PosixZoneinfoLoader.discoverFuchsia();
   }
-  if (Platform.isLinux) {
+  // macOS and iOS keep the same zoneinfo directory as Linux.
+  if (Platform.isLinux || Platform.isMacOS || Platform.isIOS) {
     return PosixZoneinfoLoader.discover();
   }
   return null;

@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-@TestOn('vm && linux')
+@TestOn('vm && (linux || mac-os)')
 library;
 
 import 'package:test/test.dart';
@@ -51,6 +51,12 @@ void main() {
       expect(map.keys, containsAll(['America/New_York', 'Asia/Tokyo']));
       expect(map['Australia/Sydney']?.name, 'Australia/Sydney');
     });
+
+    test('lists the zoneinfo directory on macOS', () {
+      final names = timeZoneDatabase.locations.keys;
+      expect(names, containsAll(['Etc/UTC', 'US/Eastern']));
+      expect(names, isNot(contains('+VERSION')));
+    }, testOn: 'mac-os');
 
     test('supports TZDateTime conversions across DST transitions', () {
       final ny = getLocation('America/New_York');
