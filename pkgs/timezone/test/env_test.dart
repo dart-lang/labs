@@ -21,6 +21,26 @@ void main() {
   });
 
   group('#getLocation', () {
+    test('resolves from default platform database without explicit init', () {
+      expect(timeZoneDatabase.isInitialized, isTrue);
+      expect(identical(local, UTC), isTrue);
+      expect(getLocation('America/New_York').name, 'America/New_York');
+    }, testOn: 'vm && linux');
+
+    test('throws when database is cleared', () {
+      timeZoneDatabase.clear();
+      expect(
+        () => getLocation('America/New_York'),
+        throwsA(
+          const TypeMatcher<LocationNotFoundException>().having(
+            (e) => e.msg,
+            'msg',
+            contains('database'),
+          ),
+        ),
+      );
+    }, testOn: 'vm && linux');
+
     test('throws when database not initialized', () {
       expect(
         () => getLocation('America/New_York'),
@@ -32,7 +52,7 @@ void main() {
           ),
         ),
       );
-    });
+    }, testOn: '!(vm && linux)');
 
     group('when database initialized', () {
       setUpAll(initializeTimeZones);

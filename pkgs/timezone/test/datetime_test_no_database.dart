@@ -6,10 +6,29 @@ import 'package:test/test.dart';
 import 'package:timezone/timezone.dart';
 
 void main() {
-  group('Without initializing timezone database', () {
-    test('Can still construct TZDateTime.utc', () {
+  group('Without explicit initializeTimeZones call', () {
+    test('Can construct TZDateTime.utc', () {
       TZDateTime.utc(2019);
     });
+
+    test('getLocation resolves from the host platform by default', () {
+      expect(getLocation('America/New_York').name, 'America/New_York');
+    }, testOn: 'vm && linux');
+
+    test('getLocation throws $LocationNotFoundException after clearing the '
+        'database', () {
+      timeZoneDatabase.clear();
+      expect(
+        () => getLocation('America/New_York'),
+        throwsA(
+          const TypeMatcher<LocationNotFoundException>().having(
+            (e) => e.msg,
+            'msg',
+            contains('database'),
+          ),
+        ),
+      );
+    }, testOn: 'vm && linux');
 
     test('getLocation throws $LocationNotFoundException with message about the '
         'database not being initialized', () {
@@ -23,6 +42,6 @@ void main() {
           ),
         ),
       );
-    });
+    }, testOn: '!(vm && linux)');
   });
 }
