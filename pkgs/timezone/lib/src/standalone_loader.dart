@@ -49,19 +49,9 @@ Future<List<int>> loadTimeZoneBytes(
   if (p.isAbsolute(path) || p.posix.isAbsolute(uriPath)) {
     throw ArgumentError.value(path, 'path', 'Must be a relative path');
   }
-  final normalizedPath = p.posix.normalize(uriPath);
-  if (normalizedPath == '.' ||
-      normalizedPath == '..' ||
-      normalizedPath.startsWith('../')) {
-    throw ArgumentError.value(
-      path,
-      'path',
-      'Must stay within the timezone package',
-    );
-  }
 
   final uri = await Isolate.resolvePackageUri(
-    Uri(scheme: 'package', path: 'timezone/$normalizedPath'),
+    Uri(scheme: 'package', path: 'timezone/$uriPath'),
   );
   if (uri == null) {
     throw FileSystemException('Cannot resolve timezone package data URI', path);

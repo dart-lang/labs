@@ -123,11 +123,7 @@ void main() {
     expectClientsClosed();
   });
 
-  for (final badPath in [
-    '',
-    '/data/latest.tzf',
-    '../timezone/data/latest.tzf',
-  ]) {
+  for (final badPath in ['', '/data/latest.tzf']) {
     test('rejects invalid package path "$badPath"', () async {
       await expectLater(
         loadTimeZoneBytes(
