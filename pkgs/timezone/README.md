@@ -7,8 +7,9 @@
 This package provides the [IANA time zone database] and time zone aware
 `DateTime` class, [`TZDateTime`].
 
-The current time zone database version is [2025c]. See [the announcement] for
-details.
+The current time zone database version is
+[2026f](https://data.iana.org/time-zones/releases/tzdb-2026f.tar.lz). See the
+[tz-announce archive] for release announcements and details.
 
 You can update to the current IANA time zone database by running
 `tool/refresh.sh`.
@@ -231,9 +232,8 @@ Note, on Windows, you may need to follow [these
 steps](https://github.com/srawlins/timezone/issues/60#issuecomment-638411716)
 which use WSL.
 
-[2025b]: https://data.iana.org/time-zones/releases/tzdb-2025b.tar.lz
 [IANA time zone database]: https://www.iana.org/time-zones
 [Wikipedia list]: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 [`TZDateTime`]: https://pub.dartlang.org/documentation/timezone/latest/timezone.standalone/TZDateTime-class.html
 [`TimeZone`]: https://pub.dartlang.org/documentation/timezone/latest/timezone.standalone/TimeZone-class.html
-[the announcement]: https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/TAGXKYLMAQRZRFTERQ33CEKOW7KRJVAK/
+[tz-announce archive]: https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/
