@@ -17,6 +17,9 @@ Future<List<int>> loadTimeZoneBytes(
   Uri script, {
   HttpClient Function() createClient = HttpClient.new,
 }) async {
+  if (path.isEmpty) {
+    throw ArgumentError.value(path, 'path', 'Must not be empty');
+  }
   // A platform path such as `data\latest.tzf` would be percent-encoded.
   final uriPath = p.posix.joinAll(p.split(path));
   final scheme = script.scheme;
@@ -24,12 +27,7 @@ Future<List<int>> loadTimeZoneBytes(
   if (scheme == 'http' || scheme == 'https') {
     final client = createClient();
     try {
-      final uri = Uri(
-        scheme: scheme,
-        host: script.host,
-        port: script.port,
-        path: uriPath,
-      );
+      final uri = script.resolveUri(Uri(path: uriPath));
       final request = await client.getUrl(uri);
       final response = await request.close();
       if (response.statusCode != HttpStatus.ok) {
@@ -46,6 +44,10 @@ Future<List<int>> loadTimeZoneBytes(
     } finally {
       client.close(force: true);
     }
+  }
+
+  if (p.isAbsolute(path) || p.posix.isAbsolute(uriPath)) {
+    throw ArgumentError.value(path, 'path', 'Must be a relative path');
   }
 
   final uri = await Isolate.resolvePackageUri(
