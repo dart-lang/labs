@@ -84,6 +84,35 @@ Future<void> main() async {
       final t = TZDateTime.utc(2010, 1, 2, 3, 4, 5, 6, 7);
       expect(t.toString(), equals('2010-01-02 03:04:05.006007Z'));
     }, testOn: '!js');
+
+    test('isUtc holds for equal non-identical Location', () {
+      final etcUtc = getLocation('Etc/UTC');
+      expect(identical(etcUtc, UTC), isFalse);
+      final t = TZDateTime(etcUtc, 2024, 1, 1);
+      expect(t.isUtc, isTrue);
+      expect(t.toIso8601String(), equals('2024-01-01T00:00:00.000Z'));
+    });
+
+    test('isLocal holds for equal non-identical Location', () {
+      final etcUtc = getLocation('Etc/UTC');
+      expect(identical(etcUtc, UTC), isFalse);
+      expect(TZDateTime(etcUtc, 2024, 1, 1).isLocal, isTrue);
+
+      final detroitCopy = Location(
+        detroit.name,
+        detroit.transitionAt,
+        detroit.transitionZone,
+        detroit.zones,
+      );
+      expect(identical(detroitCopy, detroit), isFalse);
+      setLocalLocation(detroit);
+      try {
+        final localTime = TZDateTime(detroitCopy, 2024, 1, 1);
+        expect(localTime.isLocal, isTrue);
+      } finally {
+        setLocalLocation(UTC);
+      }
+    });
   });
 
   group('Offsets', () {
