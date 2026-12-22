@@ -63,6 +63,10 @@ done
 
 dart format lib/data
 
+echo "Updating README.md..."
+sed -E "s|\[[^]]+\]\(https://data\.iana\.org/time-zones/releases/tzdb-[^)]+\)|[$tz_version](https://data.iana.org/time-zones/releases/tzdb-$tz_version.tar.lz)|" \
+  README.md > "$temp/README.md" && mv "$temp/README.md" README.md
+
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   echo "tz_version=$tz_version" >> "$GITHUB_OUTPUT"
 fi
