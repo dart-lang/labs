@@ -29,9 +29,9 @@ into a Dart library, one for browsers, and one for standalone environments.
 
 We offer three different variants of the IANA database:
 
-- **default**: doesn't contain deprecated and historical zones with some
-  exceptions like "US/Eastern" and "Etc/UTC"; this is about 75% the size of the
-  **all** database.
+- **default**: contains only the zones of the [IANA time zone database], not
+  its links such as "US/Eastern" or "Europe/Amsterdam"; this is about 60% the
+  size of the **all** database.
 - **all**: contains all data from the [IANA time zone database].
 - **10y**: default database truncated to contain historical data from 5 years 
   ago until 5 years in the future; this database is about 25% the size of the
@@ -180,7 +180,7 @@ To convert between time zones, just create a new `TZDateTime` object using
 `from` constructor and pass `Location` and `DateTime` to the constructor.
 
 ```dart
-var localTime = tz.DateTime(2010, 1, 1);
+var localTime = DateTime(2010, 1, 1);
 var detroitTime = tz.TZDateTime.from(localTime, detroit);
 ```
 
@@ -199,9 +199,9 @@ import 'package:timezone/timezone.dart' as tz;
 void main() {
   tz.initializeTimeZones();
   var locations = tz.timeZoneDatabase.locations;
-  print(locations.length); // => 429
+  print(locations.length); // => 345
   print(locations.keys.first); // => "Africa/Abidjan"
-  print(locations.keys.last); // => "US/Pacific"
+  print(locations.keys.last); // => "Pacific/Tongatapu"
 }
 ```
 
@@ -212,11 +212,10 @@ to build our databases.
 
 We currently build three different database variants:
 
-- default (doesn't contain deprecated and historical zones with some exceptions
-  like US/Eastern). 361kb
-- all (contains all data from the [IANA time zone database]). 443kb
+- default (contains only zones, no links like US/Eastern). 259kb
+- all (contains all data from the [IANA time zone database]). 444kb
 - 10y (default database that contains historical data from the last and future 5
-  years). 85kb
+  years). 68kb
 
 ### Updating Time Zone databases
 
@@ -234,6 +233,6 @@ which use WSL.
 
 [IANA time zone database]: https://www.iana.org/time-zones
 [Wikipedia list]: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-[`TZDateTime`]: https://pub.dartlang.org/documentation/timezone/latest/timezone.standalone/TZDateTime-class.html
-[`TimeZone`]: https://pub.dartlang.org/documentation/timezone/latest/timezone.standalone/TimeZone-class.html
+[`TZDateTime`]: https://pub.dev/documentation/timezone/latest/timezone/TZDateTime-class.html
+[`TimeZone`]: https://pub.dev/documentation/timezone/latest/timezone/TimeZone-class.html
 [tz-announce archive]: https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/
