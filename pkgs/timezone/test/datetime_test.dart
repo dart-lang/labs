@@ -115,6 +115,107 @@ Future<void> main() async {
     });
   });
 
+  group('parse', () {
+    test('without UTC offset uses the given location', () {
+      final t1 = TZDateTime.parse(la, '2010-01-02 03:04:05.006007');
+      expect(t1.toString(), equals('2010-01-02 03:04:05.006007-0800'));
+      final t2 = TZDateTime.parse(newYork, '20100102T030405');
+      expect(t2.toString(), equals('2010-01-02 03:04:05.000-0500'));
+      final t3 = TZDateTime.parse(la, '2010-01-02 03:04:05,006007');
+      expect(t3.toString(), equals('2010-01-02 03:04:05.006007-0800'));
+      final t4 = TZDateTime.parse(newYork, '2010-01-02T14');
+      expect(t4.toString(), equals('2010-01-02 14:00:00.000-0500'));
+    });
+
+    test('without UTC offset, date only', () {
+      final t1 = TZDateTime.parse(la, '2010-01-02');
+      expect(t1.toString(), equals('2010-01-02 00:00:00.000-0800'));
+      final t2 = TZDateTime.parse(la, '20100102');
+      expect(t2.toString(), equals('2010-01-02 00:00:00.000-0800'));
+      final t3 = TZDateTime.parse(UTC, '2010-01-02');
+      expect(t3.isUtc, isTrue);
+      expect(t3.toString(), equals('2010-01-02 00:00:00.000Z'));
+    });
+
+    test('without UTC offset, in a DST gap of the location', () {
+      final t = TZDateTime.parse(newYork, '2010-03-14 02:30');
+      expect(
+        t.toString(),
+        equals(TZDateTime(newYork, 2010, 3, 14, 2, 30).toString()),
+      );
+    });
+
+    test('without UTC offset, in a DST gap of another time zone', () {
+      // Europe/Berlin skips 02:30 on 2026-03-29, New York does not.
+      final t = TZDateTime.parse(newYork, '2026-03-29 02:30');
+      expect(t.toString(), equals('2026-03-29 02:30:00.000-0400'));
+    });
+
+    test('without UTC offset, in an ambiguous fall-back hour', () {
+      final t = TZDateTime.parse(newYork, '2023-11-05 01:30:00');
+      expect(
+        t.toString(),
+        equals(TZDateTime(newYork, 2023, 11, 5, 1, 30).toString()),
+      );
+    });
+
+    test('with explicit UTC offset converts to location', () {
+      final t1 = TZDateTime.parse(la, '2010-01-02T03:04:05Z');
+      expect(t1.toString(), equals('2010-01-01 19:04:05.000-0800'));
+      final t2 = TZDateTime.parse(newYork, '2002-02-27T14:00:00-0500');
+      expect(t2.toString(), equals('2002-02-27 14:00:00.000-0500'));
+      final t3 = TZDateTime.parse(la, '2010-01-02 03:04:05 z');
+      expect(t3.toString(), equals('2010-01-01 19:04:05.000-0800'));
+      final t4 = TZDateTime.parse(newYork, '2012-02-27T14+02:00');
+      expect(t4.toString(), equals('2012-02-27 07:00:00.000-0500'));
+      final t5 = TZDateTime.parse(newYork, '2012-02-27T14+02');
+      expect(t5.toString(), equals('2012-02-27 07:00:00.000-0500'));
+    });
+
+    test('without UTC offset supports signed years and DateTime bounds', () {
+      final signedNeg = TZDateTime.parse(UTC, '-123450101 00:00:00');
+      expect(signedNeg.year, equals(-12345));
+      final signedPos = TZDateTime.parse(UTC, '+20120227');
+      expect(signedPos.toString(), equals('2012-02-27 00:00:00.000Z'));
+
+      // One day inside the DateTime range, so that the string is also in
+      // range in the time zone of the host.
+      const day = 24 * 60 * 60 * 1000;
+      final nearMax = TZDateTime.parse(UTC, '+275760-09-12 00:00:00');
+      expect(nearMax.millisecondsSinceEpoch, equals(maxTime - day));
+      final nearMin = TZDateTime.parse(UTC, '-271821-04-21 00:00:00');
+      expect(nearMin.millisecondsSinceEpoch, equals(minTime + day));
+    });
+
+    test('invalid or out-of-range string throws FormatException', () {
+      expect(() => TZDateTime.parse(la, '2010-01-02X'), throwsFormatException);
+      expect(
+        () => TZDateTime.parse(la, '2010-01-02 03:04:05 '),
+        throwsFormatException,
+      );
+      expect(
+        () => TZDateTime.parse(UTC, '+275760-09-13 01:00:00'),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.source,
+            'source',
+            '+275760-09-13 01:00:00',
+          ),
+        ),
+      );
+      expect(
+        () => TZDateTime.parse(newYork, '+275760-09-14 00:00:00'),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.source,
+            'source',
+            '+275760-09-14 00:00:00',
+          ),
+        ),
+      );
+    });
+  });
+
   group('Offsets', () {
     group('UTC to America/Detroit', () {
       group('Simple translations', () {
