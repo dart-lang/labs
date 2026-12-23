@@ -113,6 +113,17 @@ Future<void> main() async {
         setLocalLocation(UTC);
       }
     });
+
+    test('formats years outside -9999..9999 as signed six digits', () {
+      for (final year in [9999, -9999, 10000, -10000, 100000, -100000]) {
+        final coreDt = DateTime.utc(year, 1, 2, 3, 4, 5);
+        final tzDt = TZDateTime.from(coreDt, UTC);
+        expect(tzDt.toIso8601String(), equals(coreDt.toIso8601String()));
+        expect(tzDt.toString(), equals(coreDt.toString()));
+      }
+      final ny = TZDateTime(newYork, 10000, 1, 2, 3, 4, 5);
+      expect(ny.toIso8601String(), equals('+010000-01-02T03:04:05.000-0500'));
+    });
   });
 
   group('Offsets', () {
