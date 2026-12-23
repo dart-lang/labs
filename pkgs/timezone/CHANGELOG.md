@@ -13,6 +13,8 @@
 - Compare `Location` with `==` in `TZDateTime.isUtc` and `TZDateTime.isLocal` so
   `getLocation('Etc/UTC')` and cross-isolate `Location` instances behave
   consistently.
+- Preserve exact millisecond and microsecond precision on `dart2js` for
+  far-future and far-past years in `TZDateTime`.
 
 ## 0.11.2
 
