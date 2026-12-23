@@ -170,6 +170,36 @@ void main() {
       expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
     },
   );
+
+  test(
+    'pre-first fallback finds a non-DST zone in zones even if unreferenced',
+    () {
+      // Zone 0 (DST) is used by the only transition, while zone 1 (standard)
+      // is not referenced by any transition. Case 3 of tzcode's algorithm
+      // selects the first non-DST zone in `zones`.
+      final location = Location('test/unreferenced-std', [1000], [0], [
+        summer,
+        winter,
+      ]);
+      expect(location.timeZone(0), equals(winter));
+    },
+  );
+
+  test('pre-first fallback prefers a standard zone 0 that is used again', () {
+    // Like Africa/Lagos: LMT until 1905, GMT until 1908, then LMT again.
+    const lmt = TimeZone(
+      Duration(seconds: 815),
+      isDst: false,
+      abbreviation: 'LMT',
+    );
+    const gmt = TimeZone(Duration.zero, isDst: false, abbreviation: 'GMT');
+    final location = Location('test/reused-first', [1000, 2000], [1, 0], [
+      lmt,
+      gmt,
+    ]);
+    expect(location.timeZone(999), lmt);
+    expect(location.timeZone(1000), gmt);
+  });
 }
 
 class _CustomLocation extends Location {
