@@ -91,16 +91,39 @@ class Location {
   /// translate instant in time expressed as milliseconds since
   /// January 1, 1970 00:00:00 to UTC.
   ///
-  /// A local time that is skipped or repeated at a transition is resolved in
-  /// the same way as by the `TZDateTime` constructor.
+  /// A local time that occurs twice, as when clocks are set back at the end of
+  /// daylight saving time, is taken to be the earlier of the two. A local time
+  /// that does not occur, as when clocks are set forward, is moved forward by
+  /// the amount the clocks are set forward.
   int translateToUtc(int millisecondsSinceEpoch) {
+    // Adapted from https://github.com/JodaOrg/joda-time/blob/main/src/main/java/org/joda/time/DateTimeZone.java#L951
+    // Get the offset at the local time (first estimate).
     final localOffset = timeZone(millisecondsSinceEpoch).offset.inMilliseconds;
+
+    // Adjust the local time using the estimate and recalculate the offset.
     final adjustedInstant = millisecondsSinceEpoch - localOffset;
-    final adjustedOffset = timeZone(adjustedInstant).offset.inMilliseconds;
+    final adjusted = lookupTimeZone(adjustedInstant);
+    final adjustedOffset = adjusted.timeZone.offset.inMilliseconds;
+
     var utc = millisecondsSinceEpoch - adjustedOffset;
-    if (localOffset < adjustedOffset &&
-        adjustedOffset != timeZone(utc).offset.inMilliseconds) {
-      utc = adjustedInstant;
+    if (localOffset != adjustedOffset) {
+      // The offsets differ, so we must be near a transition. Ensure that the
+      // time is always after a gap. This happens naturally for positive
+      // offsets, but not for negative ones.
+      if (localOffset < adjustedOffset &&
+          adjustedOffset != timeZone(utc).offset.inMilliseconds) {
+        utc = adjustedInstant;
+      }
+    } else if (adjusted.start > minTime) {
+      // adjustedInstant has the given local time. If the clocks were set back
+      // at the start of its interval, the same local time may also have
+      // occurred before that. Use the earlier occurrence then.
+      final previous = lookupTimeZone(adjusted.start - 1);
+      final earlierInstant =
+          millisecondsSinceEpoch - previous.timeZone.offset.inMilliseconds;
+      if (previous.start <= earlierInstant && earlierInstant < adjusted.start) {
+        utc = earlierInstant;
+      }
     }
     return utc;
   }

@@ -18,45 +18,9 @@ class TZDateTime implements DateTime {
 
   /// Converts a [_localDateTime] into a correct [DateTime].
   static DateTime _utcFromLocalDateTime(DateTime local, Location location) {
-    // Adapted from https://github.com/JodaOrg/joda-time/blob/main/src/main/java/org/joda/time/DateTimeZone.java#L951
-    // Get the offset at local (first estimate).
     final localInstant = local.millisecondsSinceEpoch;
-    final localTimezone = location.lookupTimeZone(localInstant);
-    final localOffset = localTimezone.timeZone.offset.inMilliseconds;
-
-    // Adjust localInstant using the estimate and recalculate the offset.
-    final adjustedInstant = localInstant - localOffset;
-    final adjustedTimezone = location.lookupTimeZone(adjustedInstant);
-    final adjustedOffset = adjustedTimezone.timeZone.offset.inMilliseconds;
-
-    var milliseconds = localInstant - adjustedOffset;
-
-    // If the offsets differ, we must be near a DST boundary
-    if (localOffset != adjustedOffset) {
-      // We need to ensure that time is always after the DST gap
-      // this happens naturally for positive offsets, but not for negative.
-      // If we just use adjustedOffset then the time is pushed back before the
-      // transition, whereas it should be on or after the transition
-      if (localOffset - adjustedOffset < 0 &&
-          adjustedOffset !=
-              location
-                  .lookupTimeZone(localInstant - adjustedOffset)
-                  .timeZone
-                  .offset
-                  .inMilliseconds) {
-        milliseconds = adjustedInstant;
-      }
-    }
-
-    // Ensure original microseconds are preserved regardless of TZ shift.
-    final microsecondsSinceEpoch = Duration(
-      milliseconds: milliseconds,
-      microseconds: local.microsecond,
-    ).inMicroseconds;
-    return DateTime.fromMicrosecondsSinceEpoch(
-      microsecondsSinceEpoch,
-      isUtc: true,
-    );
+    final offset = localInstant - location.translateToUtc(localInstant);
+    return local.subtract(Duration(milliseconds: offset));
   }
 
   /// Native [DateTime] used as a Calendar object.
@@ -136,6 +100,11 @@ class TZDateTime implements DateTime {
   /// final annularEclipse = TZDateTime(location,
   ///     2014, DateTime.APRIL, 29, 6, 4);
   /// ```
+  ///
+  /// A time that occurs twice in [location], as when clocks are set back at
+  /// the end of daylight saving time, is taken to be the earlier of the two.
+  /// A time that does not occur, as when clocks are set forward, is moved
+  /// forward by the amount the clocks are set forward.
   TZDateTime(
     Location location,
     int year, [
