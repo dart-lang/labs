@@ -1,4 +1,4 @@
-## 0.11.3-wip
+## 1.0.0-wip
 
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
 - Update timezone database to 2026f.
@@ -6,7 +6,14 @@
 - Preserve the active time zone offset at the start of filtered data.
 - Close standalone HTTP clients and report unsuccessful database downloads.
 - Validate serialized database entries and replace the active database atomically.
-- Reject malformed coordinates in IANA zone.tab files.
+- **Breaking change**: All public classes are now `final` and can no longer be
+  extended or implemented outside of this package, which includes mocks. This
+  affects `TZDateTime`, `Location`, `TimeZone`, `TzInstant`, `LocationDatabase`,
+  `TimeZoneInitException` and `LocationNotFoundException`.
+- **Breaking change**: Remove the library `package:timezone/tzdata.dart`. Its
+  TZif parser is now internal, and its zone.tab parser is gone.
+- **Breaking change**: `LocationDatabase.locations` can no longer be modified.
+  Use `LocationDatabase.add` and `LocationDatabase.clear` to change a database.
 - Preserve the active TZif offset at Dart DateTime limits.
 - Speed up time zone lookups while preserving existing Location behavior.
 - Correct TZif section parsing and validate truncated or malformed records.

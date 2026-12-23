@@ -18,7 +18,7 @@ const int minTime = -maxTime;
 /// A [Location] maps time instants to the zone in use at that time.
 /// Typically, the Location represents the collection of time offsets
 /// in use in a geographical area, such as CEST and CET for central Europe.
-class Location {
+final class Location {
   /// [Location] name.
   final String name;
 
@@ -247,7 +247,7 @@ class Location {
 }
 
 /// A [TimeZone] represents a single time zone such as CEST or CET.
-class TimeZone {
+final class TimeZone {
   // ignore: constant_identifier_names
   static const TimeZone UTC = TimeZone(
     Duration.zero,
@@ -293,7 +293,7 @@ class TimeZone {
 }
 
 /// A [TzInstant] represents a timezone and an instant in time.
-class TzInstant {
+final class TzInstant {
   final TimeZone timeZone;
   final int start;
   final int end;

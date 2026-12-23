@@ -10,7 +10,7 @@ import 'dart:isolate';
 
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
-import 'package:timezone/tzdata.dart' as tzdata;
+import 'package:timezone/src/tzdata/zicfile.dart' as tzdata;
 
 void main() {
   test('Read US/Eastern 2014h tzfile', () async {

@@ -5,7 +5,7 @@
 import 'dart:collection';
 
 import '../timezone.dart';
-import '../tzdata.dart' as tzfile;
+import 'tzdata/zicfile.dart' as tzfile;
 
 const int _maxMillisecondsSinceEpoch = 8640000000000000;
 const int _maxSecondsSinceEpoch = 8640000000000;
