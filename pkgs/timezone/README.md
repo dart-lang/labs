@@ -19,11 +19,22 @@ highly platform dependent and is not a goal of this package.
 
 ## Initialization
 
-[`TimeZone`] objects require time zone data, so the first step is to load
-one of our [time zone databases](#databases).
+By default, `package:timezone/timezone.dart` loads locations lazily from the
+host platform without bundling a copy of the IANA database - `/usr/share/zoneinfo`
+on Linux and `/config/tzdata/zoneinfo/tzif2` on Fuchsia:
 
-We provide three different APIs to load a database: one which is embedded
-into a Dart library, one for browsers, and one for standalone environments.
+```dart
+import 'package:timezone/timezone.dart' as tz;
+
+void main() {
+  final detroit = tz.getLocation('America/Detroit');
+  final now = tz.TZDateTime.now(detroit);
+}
+```
+
+On other platforms, or if you need a pinned or custom copy of the IANA database,
+load one of the bundled [time zone databases](#databases) embedded into a Dart
+library, loaded in a browser, or loaded in a standalone environment.
 
 ### Database variants
 

@@ -1,7 +1,11 @@
 ## 1.0.0-wip
 
-- Default `local` to `UTC` and add internal lazy loader support to
-  `LocationDatabase`.
+- **Breaking change**: `package:timezone/timezone.dart` now loads time zone
+  data lazily from the host operating system on Linux and Fuchsia by default
+  without requiring an `initializeTimeZones()` call, and defaults `local` to
+  `UTC`. Calling `initializeTimeZones()` from
+  `package:timezone/data/latest.dart`, or calling `initializeDatabase`, still
+  replaces this default with a bundled database.
 - **Breaking change**: Add `footer` to `Location` in `package:timezone/tzdata.dart`
   and parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
