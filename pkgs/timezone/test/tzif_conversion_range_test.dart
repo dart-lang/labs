@@ -6,6 +6,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/src/tools.dart';
 import 'package:timezone/timezone.dart';
 import 'package:timezone/tzdata.dart' as tzfile;

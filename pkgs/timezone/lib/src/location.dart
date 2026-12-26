@@ -20,22 +20,18 @@ const int minTime = -maxTime;
 /// A [Location] maps time instants to the zone in use at that time.
 /// Typically, the Location represents the collection of time offsets
 /// in use in a geographical area, such as CEST and CET for central Europe.
-///
-/// On the web, the locations of the default database are backed by the
-/// browser's `Intl` API. Their [transitionAt], [transitionZone] and [zones]
-/// lists are empty, use [lookupTimeZone] or [timeZone] instead.
 class Location {
   /// [Location] name.
   final String name;
 
-  /// Transition time, in milliseconds since 1970 UTC.
-  final List<int> transitionAt;
+  // Transition times, in milliseconds since 1970 UTC.
+  final List<int> _transitionAt;
 
-  /// The index of the zone that goes into effect at that time.
-  final List<int> transitionZone;
+  // The index of the zone that goes into effect at each transition time.
+  final List<int> _transitionZone;
 
-  /// [TimeZone]s at this [Location].
-  final List<TimeZone> zones;
+  // The time zones at this location.
+  final List<TimeZone> _zones;
 
   /// [TimeZone] for the current time.
   TimeZone get currentTimeZone =>
@@ -57,45 +53,57 @@ class Location {
   final PosixTzRule? _footerRule;
   final TzInstant Function(int millisecondsSinceEpoch)? _dynamicLookup;
 
-  Location(this.name, this.transitionAt, this.transitionZone, this.zones)
-    : _footerRule = null,
+  /// Creates a location with the given [name] from its transitions.
+  ///
+  /// [transitionAt] holds the transition times in milliseconds since 1970 UTC,
+  /// in ascending order. [transitionZone] holds, for each of these times, the
+  /// index in [zones] of the time zone that goes into effect at that time.
+  Location(
+    this.name,
+    List<int> transitionAt,
+    List<int> transitionZone,
+    List<TimeZone> zones,
+  ) : _transitionAt = transitionAt,
+      _transitionZone = transitionZone,
+      _zones = zones,
+      _footerRule = null,
       _dynamicLookup = null {
     _initCache();
   }
 
   Location._withFooter(
     this.name,
-    this.transitionAt,
-    this.transitionZone,
-    this.zones,
+    this._transitionAt,
+    this._transitionZone,
+    this._zones,
     this._footerRule,
   ) : _dynamicLookup = null {
     _initCache();
   }
 
   Location._dynamic(this.name, this._dynamicLookup)
-    : transitionAt = const [],
-      transitionZone = const [],
-      zones = const [],
+    : _transitionAt = const [],
+      _transitionZone = const [],
+      _zones = const [],
       _footerRule = null;
 
   void _initCache() {
     // Each loaded location can have hundreds of transitions. Find today's
     // interval by binary search instead of scanning the entire list.
-    if (zones.isNotEmpty &&
-        transitionAt.isNotEmpty &&
-        _cacheNow >= transitionAt.first) {
+    if (_zones.isNotEmpty &&
+        _transitionAt.isNotEmpty &&
+        _cacheNow >= _transitionAt.first) {
       final index = _transitionIndex(_cacheNow);
-      if (index + 1 < transitionAt.length || _footerRule == null) {
-        _cacheStart = transitionAt[index];
-        _cacheEnd = index + 1 < transitionAt.length
-            ? transitionAt[index + 1]
+      if (index + 1 < _transitionAt.length || _footerRule == null) {
+        _cacheStart = _transitionAt[index];
+        _cacheEnd = index + 1 < _transitionAt.length
+            ? _transitionAt[index + 1]
             : maxTime;
-        _cacheZone = zones[transitionZone[index]];
+        _cacheZone = _zones[_transitionZone[index]];
       } else {
         final instant = _footerRule.lookup(
           _cacheNow,
-          afterMs: transitionAt.last,
+          afterMs: _transitionAt.last,
         );
         _cacheStart = instant.start;
         _cacheEnd = instant.end;
@@ -109,10 +117,10 @@ class Location {
   // on or after the first transition.
   int _transitionIndex(int millisecondsSinceEpoch) {
     var lo = 0;
-    var hi = transitionAt.length;
+    var hi = _transitionAt.length;
     while (hi - lo > 1) {
       final mid = lo + (hi - lo) ~/ 2;
-      if (millisecondsSinceEpoch < transitionAt[mid]) {
+      if (millisecondsSinceEpoch < _transitionAt[mid]) {
         hi = mid;
       } else {
         lo = mid;
@@ -163,7 +171,7 @@ class Location {
       return dynamicLookup(millisecondsSinceEpoch);
     }
 
-    if (zones.isEmpty) {
+    if (_zones.isEmpty) {
       return const TzInstant(TimeZone.UTC, minTime, maxTime);
     }
 
@@ -172,35 +180,35 @@ class Location {
       return TzInstant(_cacheZone, _cacheStart, _cacheEnd);
     }
 
-    if (transitionAt.isEmpty) {
+    if (_transitionAt.isEmpty) {
       if (_footerRule case final footerRule? when footerRule.hasDst) {
         return footerRule.lookup(millisecondsSinceEpoch);
       }
       return TzInstant(_firstZone(), minTime, maxTime);
     }
 
-    if (millisecondsSinceEpoch < transitionAt.first) {
-      return TzInstant(_firstZone(), minTime, transitionAt.first);
+    if (millisecondsSinceEpoch < _transitionAt.first) {
+      return TzInstant(_firstZone(), minTime, _transitionAt.first);
     }
 
     final index = _transitionIndex(millisecondsSinceEpoch);
-    if (index + 1 == transitionAt.length) {
+    if (index + 1 == _transitionAt.length) {
       if (_footerRule case final footerRule?) {
         return footerRule.lookup(
           millisecondsSinceEpoch,
-          afterMs: transitionAt.last,
+          afterMs: _transitionAt.last,
         );
       }
       return TzInstant(
-        zones[transitionZone[index]],
-        transitionAt[index],
+        _zones[_transitionZone[index]],
+        _transitionAt[index],
         maxTime,
       );
     }
     return TzInstant(
-      zones[transitionZone[index]],
-      transitionAt[index],
-      transitionAt[index + 1],
+      _zones[_transitionZone[index]],
+      _transitionAt[index],
+      _transitionAt[index + 1],
     );
   }
 
@@ -251,13 +259,13 @@ class Location {
   TimeZone _firstZone() {
     // case 1
     if (!_firstZoneIsUsed()) {
-      return zones.first;
+      return _zones.first;
     }
 
     // case 2
-    if (transitionZone.isNotEmpty && zones[transitionZone.first].isDst) {
-      for (var zi = transitionZone.first - 1; zi >= 0; zi--) {
-        final z = zones[zi];
+    if (_transitionZone.isNotEmpty && _zones[_transitionZone.first].isDst) {
+      for (var zi = _transitionZone.first - 1; zi >= 0; zi--) {
+        final z = _zones[zi];
         if (!z.isDst) {
           return z;
         }
@@ -265,20 +273,20 @@ class Location {
     }
 
     // case 3
-    for (final zi in transitionZone) {
-      final z = zones[zi];
+    for (final zi in _transitionZone) {
+      final z = _zones[zi];
       if (!z.isDst) {
         return z;
       }
     }
 
     // case 4
-    return zones.first;
+    return _zones.first;
   }
 
   /// firstZoneUsed returns whether the first zone is used by some transition.
   bool _firstZoneIsUsed() {
-    for (final i in transitionZone) {
+    for (final i in _transitionZone) {
       if (i == 0) {
         return true;
       }
@@ -360,6 +368,22 @@ class TzInstant {
   final int end;
 
   const TzInstant(this.timeZone, this.start, this.end);
+}
+
+/// Package-internal access to the transitions a [Location] was created with.
+///
+/// These lists do not describe every location: a location that continues
+/// with a POSIX TZ rule has more transitions than are listed, and a location
+/// that is resolved dynamically lists none.
+extension LocationTransitions on Location {
+  /// Transition times, in milliseconds since 1970 UTC.
+  List<int> get transitionAt => _transitionAt;
+
+  /// The index of the zone that goes into effect at each transition time.
+  List<int> get transitionZone => _transitionZone;
+
+  /// The time zones at this location.
+  List<TimeZone> get zones => _zones;
 }
 
 /// Package-internal factory for creating a [Location] with an optional

@@ -75,8 +75,8 @@ Without initialization, the web uses the browser's `Intl.DateTimeFormat`,
 which only tells the UTC offset and a name of a time zone at a given instant.
 The offsets are those of the browser's time zone data, but
 `TimeZone.abbreviation` is the browser's `en-US` short name, such as `GMT+1`
-instead of `CET`, `TimeZone.isDst` is a guess which is wrong for some zones and
-historical periods, and `Location.zones` and `Location.transitionAt` are empty.
+instead of `CET`, and `TimeZone.isDst` is a guess which is wrong for some zones
+and historical periods.
 Initialize a bundled database if you need these to match the IANA database.
 
 Import `package:timezone/browser.dart` library and run async function

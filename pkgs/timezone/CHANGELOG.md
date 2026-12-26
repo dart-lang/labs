@@ -6,6 +6,10 @@
   `local` to `UTC`. Calling `initializeTimeZones()` from
   `package:timezone/data/latest.dart`, or calling `initializeDatabase`, still
   replaces this default with a bundled database.
+- **Breaking change**: `Location.transitionAt`, `Location.transitionZone` and
+  `Location.zones` are no longer public. Use `Location.lookupTimeZone` instead,
+  which returns the time zone at an instant with the start and the end of the
+  period it is in effect for.
 - **Breaking change**: Add `footer` to `Location` in `package:timezone/tzdata.dart`
   and parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.

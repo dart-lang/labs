@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/timezone.dart';
 
 void main() {
@@ -170,6 +171,21 @@ void main() {
       expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
     },
   );
+
+  test('lookupTimeZone walks the transitions of a location', () {
+    final location = Location('test/walk', [minTime, 1000, 2000], [0, 1, 0], [
+      winter,
+      summer,
+    ]);
+    final periods = <(int, TimeZone)>[];
+    var instant = minTime;
+    while (instant < maxTime) {
+      final period = location.lookupTimeZone(instant);
+      periods.add((period.start, period.timeZone));
+      instant = period.end;
+    }
+    expect(periods, [(minTime, winter), (1000, summer), (2000, winter)]);
+  });
 }
 
 class _CustomLocation extends Location {

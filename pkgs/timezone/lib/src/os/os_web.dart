@@ -68,8 +68,8 @@ LocationLoader? createPlatformLocationLoader() => BrowserIntlLoader();
 /// `Intl` only answers what the UTC offset and the name of a zone are at a
 /// given instant, so these locations differ from ones built from TZif data:
 ///
-/// - [Location.transitionAt], [Location.transitionZone] and [Location.zones]
-///   are empty. Lookups go through [Location.lookupTimeZone].
+/// - They hold no transition lists. Lookups go through
+///   [Location.lookupTimeZone].
 /// - [TzInstant.start] and [TzInstant.end] are transitions only if the offset
 ///   changes within about a year of the instant. Otherwise they are the limits
 ///   of the range which was probed.
