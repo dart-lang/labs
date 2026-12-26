@@ -5,9 +5,13 @@
 import 'dart:io';
 
 import '../location_database.dart';
+import 'android_tzdata.dart';
 import 'posix_zoneinfo.dart';
 
 LocationLoader? createPlatformLocationLoader() {
+  if (Platform.isAndroid) {
+    return AndroidTzdataLoader.discover();
+  }
   if (Platform.isFuchsia) {
     return PosixZoneinfoLoader.discoverFuchsia();
   }
