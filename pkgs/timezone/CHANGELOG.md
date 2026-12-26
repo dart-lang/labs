@@ -1,9 +1,9 @@
 ## 1.0.0-wip
 
 - **Breaking change**: `package:timezone/timezone.dart` now loads time zone data
-  lazily from the host operating system on Linux, Fuchsia, Android, macOS, iOS,
-  and Windows by default without requiring an `initializeTimeZones()` call, and
-  defaults `local` to `UTC`. Calling `initializeTimeZones()` from
+  lazily from the host operating system or browser `Intl.DateTimeFormat` by
+  default without requiring an `initializeTimeZones()` call, and defaults
+  `local` to `UTC`. Calling `initializeTimeZones()` from
   `package:timezone/data/latest.dart`, or calling `initializeDatabase`, still
   replaces this default with a bundled database.
 - **Breaking change**: Add `footer` to `Location` in `package:timezone/tzdata.dart`

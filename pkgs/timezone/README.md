@@ -22,7 +22,8 @@ highly platform dependent and is not a goal of this package.
 By default, `package:timezone/timezone.dart` loads locations lazily from the
 host platform without bundling a copy of the IANA database - `/usr/share/zoneinfo`
 on Linux, macOS, and iOS, `/config/tzdata/zoneinfo/tzif2` on Fuchsia, system
-`tzdata` on Android, and system `icu.dll` on Windows:
+`tzdata` on Android, system `icu.dll` on Windows, and `Intl.DateTimeFormat` on
+the web:
 
 ```dart
 import 'package:timezone/timezone.dart' as tz;
@@ -33,9 +34,10 @@ void main() {
 }
 ```
 
-On other platforms, or if you need a pinned or custom copy of the IANA database,
-load one of the bundled [time zone databases](#databases) embedded into a Dart
-library, loaded in a browser, or loaded in a standalone environment.
+If you need a pinned or custom copy of the IANA database, you can override the
+default database with one of the bundled [time zone databases](#databases)
+embedded into a Dart library, loaded in a browser, or loaded in a standalone
+environment.
 
 ### Database variants
 
@@ -68,6 +70,14 @@ To initialize the **all** database variant, `import
 database variant, `import 'package:timezone/data/latest_10y.dart'`.
 
 ### Initialization for browser environment
+
+Without initialization, the web uses the browser's `Intl.DateTimeFormat`,
+which only tells the UTC offset and a name of a time zone at a given instant.
+The offsets are those of the browser's time zone data, but
+`TimeZone.abbreviation` is the browser's `en-US` short name, such as `GMT+1`
+instead of `CET`, `TimeZone.isDst` is a guess which is wrong for some zones and
+historical periods, and `Location.zones` and `Location.transitionAt` are empty.
+Initialize a bundled database if you need these to match the IANA database.
 
 Import `package:timezone/browser.dart` library and run async function
 `Future initializeTimeZone([String path])`.

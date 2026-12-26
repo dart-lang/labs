@@ -20,6 +20,10 @@ const int minTime = -maxTime;
 /// A [Location] maps time instants to the zone in use at that time.
 /// Typically, the Location represents the collection of time offsets
 /// in use in a geographical area, such as CEST and CET for central Europe.
+///
+/// On the web, the locations of the default database are backed by the
+/// browser's `Intl` API. Their [transitionAt], [transitionZone] and [zones]
+/// lists are empty, use [lookupTimeZone] or [timeZone] instead.
 class Location {
   /// [Location] name.
   final String name;
@@ -51,9 +55,11 @@ class Location {
   int _cacheEnd = 0;
   late TimeZone _cacheZone;
   final PosixTzRule? _footerRule;
+  final TzInstant Function(int millisecondsSinceEpoch)? _dynamicLookup;
 
   Location(this.name, this.transitionAt, this.transitionZone, this.zones)
-    : _footerRule = null {
+    : _footerRule = null,
+      _dynamicLookup = null {
     _initCache();
   }
 
@@ -63,9 +69,15 @@ class Location {
     this.transitionZone,
     this.zones,
     this._footerRule,
-  ) {
+  ) : _dynamicLookup = null {
     _initCache();
   }
+
+  Location._dynamic(this.name, this._dynamicLookup)
+    : transitionAt = const [],
+      transitionZone = const [],
+      zones = const [],
+      _footerRule = null;
 
   void _initCache() {
     // Each loaded location can have hundreds of transitions. Find today's
@@ -147,6 +159,10 @@ class Location {
   /// lookup for [TimeZone] and its boundaries for an instant in time expressed
   /// as milliseconds since January 1, 1970 00:00:00 UTC.
   TzInstant lookupTimeZone(int millisecondsSinceEpoch) {
+    if (_dynamicLookup case final dynamicLookup?) {
+      return dynamicLookup(millisecondsSinceEpoch);
+    }
+
     if (zones.isEmpty) {
       return const TzInstant(TimeZone.UTC, minTime, maxTime);
     }
@@ -356,3 +372,10 @@ Location createLocationWithFooter(
   PosixTzRule? footerRule,
 ) =>
     Location._withFooter(name, transitionAt, transitionZone, zones, footerRule);
+
+/// Package-internal factory for creating a [Location] whose transitions are
+/// resolved dynamically via [lookup].
+Location createDynamicLocation(
+  String name,
+  TzInstant Function(int millisecondsSinceEpoch) lookup,
+) => Location._dynamic(name, lookup);
