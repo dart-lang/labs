@@ -6,7 +6,7 @@ import 'env.dart';
 import 'location.dart';
 
 /// TimeZone aware DateTime.
-class TZDateTime implements DateTime {
+final class TZDateTime implements DateTime {
   /// Maximum value for time instants.
   static const int maxMillisecondsSinceEpoch = 8640000000000000;
 

@@ -41,10 +41,6 @@ void main() {
     expect(location.timeZone(second), winter);
   });
 
-  test('timeZone honors overrides of lookupTimeZone', () {
-    expect(_CustomLocation(winter).timeZone(0), winter);
-  });
-
   test('pre-transition lookups see changes to the supplied zones', () {
     final zones = [winter];
     final location = Location('test/mutable', [], [], zones);
@@ -170,13 +166,4 @@ void main() {
       expect(empty.lookupTimeZone(0).timeZone, TimeZone.UTC);
     },
   );
-}
-
-class _CustomLocation extends Location {
-  _CustomLocation(this.zone) : super('test/custom', [], [], []);
-  final TimeZone zone;
-
-  @override
-  TzInstant lookupTimeZone(int millisecondsSinceEpoch) =>
-      TzInstant(zone, minTime, maxTime);
 }

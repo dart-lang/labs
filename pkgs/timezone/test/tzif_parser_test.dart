@@ -8,7 +8,7 @@ library;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:timezone/tzdata.dart' as tzdata;
+import 'package:timezone/src/tzdata/zicfile.dart' as tzdata;
 
 Uint8List _header(int version, {int leapCount = 2}) {
   final bytes = Uint8List(44);

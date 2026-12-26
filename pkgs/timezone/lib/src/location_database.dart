@@ -5,6 +5,8 @@
 /// Locations database
 library;
 
+import 'dart:collection';
+
 import 'exceptions.dart';
 import 'location.dart';
 
@@ -15,11 +17,16 @@ import 'location.dart';
 ///     LocationDatabase db = LocationDatabase.fromBytes(data);
 ///     Location loc = db.get('US/Eastern');
 ///
-class LocationDatabase {
+final class LocationDatabase {
   /// Mapping between [Location] name and [Location].
   final _locations = <String, Location>{};
+  late final _unmodifiableLocations = UnmodifiableMapView(_locations);
 
-  Map<String, Location> get locations => _locations;
+  /// The locations of this database by name.
+  ///
+  /// This map cannot be modified. Use [add] and [clear] to change the
+  /// database.
+  Map<String, Location> get locations => _unmodifiableLocations;
 
   /// Adds [Location] to the database.
   void add(Location location) {

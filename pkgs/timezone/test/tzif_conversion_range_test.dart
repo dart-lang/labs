@@ -7,8 +7,8 @@ library;
 
 import 'package:test/test.dart';
 import 'package:timezone/src/tools.dart';
+import 'package:timezone/src/tzdata/zicfile.dart' as tzfile;
 import 'package:timezone/timezone.dart';
-import 'package:timezone/tzdata.dart' as tzfile;
 
 void main() {
   test('conversion preserves the active zones at the DateTime limits', () {

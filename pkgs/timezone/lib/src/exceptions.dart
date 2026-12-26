@@ -2,7 +2,7 @@
 // file for details. All rights reserved. Use of this source code is governed
 // by a BSD-style license that can be found in the LICENSE file.
 
-class TimeZoneInitException implements Exception {
+final class TimeZoneInitException implements Exception {
   final String msg;
 
   TimeZoneInitException(this.msg);
@@ -11,7 +11,7 @@ class TimeZoneInitException implements Exception {
   String toString() => msg;
 }
 
-class LocationNotFoundException implements Exception {
+final class LocationNotFoundException implements Exception {
   final String msg;
 
   LocationNotFoundException(this.msg);
