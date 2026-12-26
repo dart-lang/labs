@@ -21,8 +21,8 @@ highly platform dependent and is not a goal of this package.
 
 By default, `package:timezone/timezone.dart` loads locations lazily from the
 host platform without bundling a copy of the IANA database - `/usr/share/zoneinfo`
-on Linux, macOS, and iOS, `/config/tzdata/zoneinfo/tzif2` on Fuchsia, and system
-`tzdata` on Android:
+on Linux, macOS, and iOS, `/config/tzdata/zoneinfo/tzif2` on Fuchsia, system
+`tzdata` on Android, and system `icu.dll` on Windows:
 
 ```dart
 import 'package:timezone/timezone.dart' as tz;
@@ -176,6 +176,11 @@ in the abbreviated form.
 var timeInUtc = DateTime.utc(1995, 1, 1);
 var timeZone = detroit.timeZone(timeInUtc.millisecondsSinceEpoch);
 ```
+
+The abbreviated name depends on the database in use. The default database on
+Windows takes it from ICU, which does not have the abbreviations of the IANA
+database. There it is the short name ICU uses in the `en_US` locale, such as
+`EST`, or `GMT+1` instead of `CET`.
 
 ### TimeZone aware DateTime
 

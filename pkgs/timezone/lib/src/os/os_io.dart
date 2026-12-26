@@ -7,10 +7,14 @@ import 'dart:io';
 import '../location_database.dart';
 import 'android_tzdata.dart';
 import 'posix_zoneinfo.dart';
+import 'windows_icu.dart';
 
 LocationLoader? createPlatformLocationLoader() {
   if (Platform.isAndroid) {
     return AndroidTzdataLoader.discover();
+  }
+  if (Platform.isWindows) {
+    return WindowsIcuLoader.open();
   }
   if (Platform.isFuchsia) {
     return PosixZoneinfoLoader.discoverFuchsia();
