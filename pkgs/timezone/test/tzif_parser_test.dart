@@ -62,7 +62,7 @@ Uint8List _tzif(int version) {
     builder
       ..add(_header(version))
       ..add(_body(extended: true))
-      ..add([10, 85, 84, 67, 48, 10]); // POSIX tail, ignored by parser
+      ..add([10, 85, 84, 67, 48, 10]); // POSIX TZ footer
   }
   return builder.takeBytes();
 }
@@ -78,6 +78,7 @@ void main() {
       expect(zone.leapDiff, [1, 2]);
       expect(zone.isStd, [1]);
       expect(zone.isUtc, [1]);
+      expect(zone.footer, version == 0 ? isNull : 'UTC0');
     });
   }
 
@@ -160,6 +161,24 @@ void main() {
     final zone = _parse(bytes.sublist(0, bytes.length - 2));
     expect(zone.isStd, isEmpty);
     expect(zone.isUtc, isEmpty);
+  });
+
+  test('TZif v2 reads the footer up to its closing newline', () {
+    final validV2 = _tzif(50);
+    // Strip trailing "\nUTC0\n" (6 bytes).
+    final withoutFooter = validV2.sublist(0, validV2.length - 6);
+    String? footer(List<int> tail) =>
+        _parse([...withoutFooter, ...tail]).footer;
+
+    // tzfile(5): "Future changes to the format may append more data."
+    expect(footer([10, 85, 84, 67, 48, 10, 1, 2, 10]), 'UTC0');
+
+    // A file without a well-formed footer still parses.
+    expect(footer([]), isNull);
+    expect(footer([10]), isNull);
+    expect(footer([10, 10]), isNull);
+    expect(footer([10, 85, 84, 67]), isNull); // No closing newline.
+    expect(footer([85, 84, 67, 48, 10]), isNull); // No opening newline.
   });
 }
 

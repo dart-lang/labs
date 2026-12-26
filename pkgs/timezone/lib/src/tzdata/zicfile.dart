@@ -175,6 +175,10 @@ class Location {
   /// UTC or local time.
   final List<int> isUtc;
 
+  /// Optional RFC 9636 POSIX TZ footer string for TZif version 2, 3, or 4
+  /// files, or `null` when absent.
+  final String? footer;
+
   Location(
     this.name,
     this.transitionAt,
@@ -184,8 +188,9 @@ class Location {
     this.leapAt,
     this.leapDiff,
     this.isStd,
-    this.isUtc,
-  );
+    this.isUtc, [
+    this.footer,
+  ]);
 
   /// Deserialize [Location] from bytes
   factory Location.fromBytes(String name, List<int> rawData) {
@@ -457,6 +462,16 @@ class Location {
           offset += 1;
         }
 
+        // The footer is a POSIX TZ string between two newlines, and
+        // tzfile(5) allows more data after it. A footer that is not framed
+        // this way is ignored.
+        final footerStart = dataOffset + header2.dataLength(8);
+        final footerEnd = data.indexOf(0x0a, footerStart + 1);
+        String? footer;
+        if (footerEnd > footerStart + 1 && data[footerStart] == 0x0a) {
+          footer = String.fromCharCodes(data, footerStart + 1, footerEnd);
+        }
+
         return Location(
           name,
           transitionAt,
@@ -467,6 +482,7 @@ class Location {
           leapDiff,
           isStd,
           isUtc,
+          footer,
         );
 
       default:

@@ -1,5 +1,7 @@
-## 0.11.3-wip
+## 1.0.0-wip
 
+- **Breaking change**: Add `footer` to `Location` in `package:timezone/tzdata.dart`
+  and parse and evaluate TZif v2/v3/v4 POSIX TZ footers for recurring DST rules.
 - Resolve HTTP standalone database paths relative to `Platform.script` and validate package-relative paths.
 - Update timezone database to 2026f.
 - Speed up embedded database decoding in AOT builds.
