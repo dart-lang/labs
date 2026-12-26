@@ -8,7 +8,15 @@
 library;
 
 export 'src/date_time.dart';
-export 'src/env.dart';
+export 'src/env.dart'
+    show
+        UTC,
+        getLocation,
+        initializeDatabase,
+        local,
+        setLocalLocation,
+        timeZoneDatabase,
+        tzDataDefaultFilename;
 export 'src/exceptions.dart';
 export 'src/location.dart' show Location, TimeZone, TzInstant, maxTime, minTime;
-export 'src/location_database.dart';
+export 'src/location_database.dart' show LocationDatabase;
