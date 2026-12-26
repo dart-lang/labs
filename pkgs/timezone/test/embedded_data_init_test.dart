@@ -13,6 +13,7 @@ import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart' as standard;
 import 'package:timezone/data/latest_10y.dart' as compact;
 import 'package:timezone/data/latest_all.dart' as all;
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/src/tzdb.dart';
 import 'package:timezone/timezone.dart' as tz;
 

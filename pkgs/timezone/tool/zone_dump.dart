@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/standalone.dart';
 
 /// Print Location details

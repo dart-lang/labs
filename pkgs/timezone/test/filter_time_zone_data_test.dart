@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:test/test.dart';
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/src/tools.dart';
 import 'package:timezone/timezone.dart';
 

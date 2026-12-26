@@ -6,7 +6,7 @@ import 'dart:collection';
 
 import '../timezone.dart';
 import '../tzdata.dart' as tzfile;
-import 'location.dart' show createLocationWithFooter;
+import 'location.dart' show LocationTransitions, createLocationWithFooter;
 import 'posix_tz.dart';
 
 const int _maxMillisecondsSinceEpoch = 8640000000000000;

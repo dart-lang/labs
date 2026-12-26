@@ -9,6 +9,7 @@ import 'dart:isolate';
 
 import 'package:test/test.dart';
 import 'package:timezone/src/env.dart' show resetToPlatformDatabase;
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/src/os/windows_icu.dart';
 import 'package:timezone/timezone.dart';
 

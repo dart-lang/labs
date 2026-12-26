@@ -3,8 +3,10 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/src/tzdb.dart';
 import 'package:timezone/timezone.dart';
 

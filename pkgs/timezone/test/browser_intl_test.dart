@@ -7,6 +7,7 @@ library;
 
 import 'package:test/test.dart';
 import 'package:timezone/src/env.dart' show resetToPlatformDatabase;
+import 'package:timezone/src/location.dart' show LocationTransitions;
 import 'package:timezone/timezone.dart';
 
 void main() {
